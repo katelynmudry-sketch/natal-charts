@@ -8,7 +8,7 @@ import Booking from '../../../components/Booking';
 import PageActions from '../../../components/PageActions';
 import { loadChartPage } from '../../../lib/chartPage';
 import { EVENTS } from '../../../lib/event';
-import { blobStore } from '../../../lib/store';
+import { activeStore } from '../../../lib/store';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default async function ChartPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const pub = await loadChartPage(slug, blobStore);
+  const pub = await loadChartPage(slug, activeStore);
   if (!pub) notFound();
 
   const event = EVENTS[pub.event] ?? EVENTS.solarium;

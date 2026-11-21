@@ -32,3 +32,26 @@ describe('memoryStore', () => {
     expect(await s.getPublic('ccc')).toBeNull();
   });
 });
+
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileStore } from '../lib/store';
+
+describe('fileStore (local development only)', () => {
+  it('round trips records on disk and keeps public and private apart', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'natal-store-'));
+    try {
+      const s = fileStore(dir);
+      await s.putPublic(toPublicChart(rec('aaa'), chart));
+      await s.putPrivate(rec('aaa'));
+      await s.putPrivate(rec('bbb'));
+      expect((await s.getPublic('aaa'))?.displayName).toBe('Test P.');
+      expect(await s.getPublic('bbb')).toBeNull();
+      expect((await s.listPrivate()).map((r) => r.slug).sort()).toEqual(['aaa', 'bbb']);
+      expect(await s.getPrivate('nope')).toBeNull();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
