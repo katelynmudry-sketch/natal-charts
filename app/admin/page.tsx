@@ -42,7 +42,7 @@ export default function AdminPage() {
           />
         ) : (
           <>
-            <UploadReview onSaved={refresh} />
+            <UploadReview onSaved={refresh} existing={records} />
             <RecordList records={records} onEdit={setEditing} />
           </>
         )

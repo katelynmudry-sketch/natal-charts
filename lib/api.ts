@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 import type { Chart } from './astro/chart';
 import { checkPassword, createSession } from './auth';
-import { initialsOf, uniqueInitials } from './names';
+import { initialsOf, personKey, uniqueInitials } from './names';
 import { assertPublicSafe, toPublicChart, type PrivateRecord } from './records';
 import type { Store } from './store';
 
@@ -21,7 +21,6 @@ const ok = (body: unknown): ApiResult => ({ status: 200, body });
 const fail = (status: number, message: string): ApiResult => ({ status, body: { error: message } });
 const UNAUTHORIZED = fail(401, 'Not signed in.');
 
-const personKey = (name: string, date: string) => `${name.trim().toLowerCase()}|${date}`;
 
 function validate(item: SaveItem): string | null {
   const r = item?.record;
@@ -33,6 +32,16 @@ function validate(item: SaveItem): string | null {
   if (typeof r.latitude !== 'number' || typeof r.longitude !== 'number' || !r.zone) return 'Place coordinates and time zone are required.';
   if (typeof r.event !== 'string' || !r.event) return 'Event is required.';
   return null;
+}
+
+/** Turns an unexpected store failure into a clear message. Details stay in the server log, never in the reply. */
+async function guard(run: () => Promise<ApiResult>): Promise<ApiResult> {
+  try {
+    return await run();
+  } catch (e) {
+    console.error('Admin API store error:', e);
+    return fail(500, 'Could not reach storage. Try again in a moment.');
+  }
 }
 
 export function handlers(store: Store) {
@@ -89,8 +98,8 @@ export function handlers(store: Store) {
     }
 
     for (const { rec, pub } of planned) {
-      await store.putPublic(pub);
       await store.putPrivate(rec);
+      await store.putPublic(pub);
     }
     return ok(planned.map((p) => p.rec));
   }
@@ -102,22 +111,26 @@ export function handlers(store: Store) {
     },
     async list(authed: boolean): Promise<ApiResult> {
       if (!authed) return UNAUTHORIZED;
-      return ok(await store.listPrivate());
+      return guard(async () => ok(await store.listPrivate()));
     },
     async save(authed: boolean, items: SaveItem[]): Promise<ApiResult> {
       if (!authed) return UNAUTHORIZED;
       if (!Array.isArray(items) || items.length === 0) return fail(400, 'Nothing to save.');
-      return upsert(items);
+      return guard(() => upsert(items));
     },
     async getOne(authed: boolean, slug: string): Promise<ApiResult> {
       if (!authed) return UNAUTHORIZED;
-      const rec = await store.getPrivate(slug);
-      return rec ? ok(rec) : fail(404, 'Not found.');
+      return guard(async () => {
+        const rec = await store.getPrivate(slug);
+        return rec ? ok(rec) : fail(404, 'Not found.');
+      });
     },
     async saveOne(authed: boolean, slug: string, item: SaveItem): Promise<ApiResult> {
       if (!authed) return UNAUTHORIZED;
-      const res = await upsert([item], slug);
-      return res.status === 200 ? ok((res.body as PrivateRecord[])[0]) : res;
+      return guard(async () => {
+        const res = await upsert([item], slug);
+        return res.status === 200 ? ok((res.body as PrivateRecord[])[0]) : res;
+      });
     },
   };
 }

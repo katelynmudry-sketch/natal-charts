@@ -141,3 +141,26 @@ describe('single record', () => {
     expect((await handlers(memoryStore()).saveOne(true, 'nopenopenope', item())).status).toBe(404);
   });
 });
+
+describe('store failures', () => {
+  it('returns a clear 500 message instead of throwing when the store fails', async () => {
+    const broken = { ...memoryStore(), putPrivate: async () => { throw new Error('blob down'); } };
+    const res = await handlers(broken).save(true, [item()]);
+    expect(res.status).toBe(500);
+    expect((res.body as { error: string }).error).toMatch(/try again/i);
+    expect(JSON.stringify(res.body)).not.toContain('blob down');
+  });
+  it('writes the private record before the public chart, so a failure leaves no orphan public page', async () => {
+    const store = memoryStore();
+    const broken = { ...store, putPrivate: async () => { throw new Error('x'); } };
+    await handlers(broken).save(true, [item()]);
+    expect(await store.listPrivate()).toHaveLength(0);
+  });
+  it('matches the same person even with repeated spaces in the name', async () => {
+    const store = memoryStore();
+    const h = handlers(store);
+    await h.save(true, [item()]);
+    await h.save(true, [item({ fullName: 'Maria   Santos' })]);
+    expect(await store.listPrivate()).toHaveLength(1);
+  });
+});

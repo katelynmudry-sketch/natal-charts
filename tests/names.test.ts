@@ -40,3 +40,19 @@ describe('uniqueInitials', () => {
     expect(uniqueInitials('MS', new Set(['MS', 'MS-2']))).toBe('MS-3');
   });
 });
+
+import { personKey } from '../lib/names';
+
+describe('Last, First names', () => {
+  it('swaps "Santos, Maria" so the public name is first name plus last initial', () => {
+    expect(displayName('Santos, Maria')).toBe('Maria S.');
+    expect(initialsOf('Santos, Maria')).toBe('MS');
+  });
+});
+
+describe('personKey', () => {
+  it('ignores case and repeated spaces', () => {
+    expect(personKey('Maria  Santos', '1990-01-15')).toBe(personKey(' maria santos ', '1990-01-15'));
+    expect(personKey('Maria Santos', '1990-01-15')).not.toBe(personKey('Maria Santos', '1990-01-16'));
+  });
+});

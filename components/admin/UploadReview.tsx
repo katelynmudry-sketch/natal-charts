@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { buildBatch, computeChart, type BatchItem } from '../../lib/batch';
+import { buildBatch, computeChart, matchExisting, reviewReasons, type BatchItem } from '../../lib/batch';
 import { parseRows, readWorkbook, type RowError } from '../../lib/excel/parse';
 import { searchPlaces, type Place } from '../../lib/geo/geocode';
 import { EVENTS } from '../../lib/event';
 import { linksCsv } from '../../lib/links';
 import type { HerbalAlly, PrivateRecord } from '../../lib/records';
-import { api, downloadText } from './api';
+import { api, downloadText, errorText } from './api';
 import PlaceEditor from './PlaceEditor';
 
 interface ReviewItem extends BatchItem {
@@ -20,7 +20,7 @@ export const SIGNUP_LINE =
 
 const canSave = (it: ReviewItem) => it.chart !== null && it.status !== 'error' && (it.status !== 'needsReview' || it.confirmed);
 
-export default function UploadReview({ onSaved }: { onSaved: () => void }) {
+export default function UploadReview({ onSaved, existing }: { onSaved: () => void; existing: PrivateRecord[] }) {
   const [event, setEvent] = useState(Object.keys(EVENTS)[0]);
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [rowErrors, setRowErrors] = useState<RowError[]>([]);
@@ -43,7 +43,7 @@ export default function UploadReview({ onSaved }: { onSaved: () => void }) {
       }
       setBusy(`Looking up places for ${rows.length} people (about ${Math.ceil(rows.length / 4)} seconds)…`);
       const { items: built } = await buildBatch(rows, searchPlaces);
-      setItems(built.map((b) => ({ ...b, confirmed: false, ally: { text: '', link: '' } })));
+      setItems(matchExisting(built, existing).map((b) => ({ ...b, confirmed: false, ally: b.existing?.herbalAlly ?? { text: '', link: '' } })));
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Could not read that file.');
     } finally {
@@ -60,9 +60,10 @@ export default function UploadReview({ onSaved }: { onSaved: () => void }) {
         if (next.places.length === 0) return next;
         try {
           next.chart = computeChart(next.row, next.places[next.placeIndex]);
+          const reasons = reviewReasons(next.row, next.places);
           if (next.status === 'error') {
-            next.status = 'ready';
-            next.message = '';
+            next.status = reasons.length ? 'needsReview' : 'ready';
+            next.message = reasons.join(' ');
           }
         } catch (e) {
           next.chart = null;
@@ -101,14 +102,19 @@ export default function UploadReview({ onSaved }: { onSaved: () => void }) {
         chart: it.chart,
       };
     });
-    const r = await api<PrivateRecord[] | { error: string }>('/api/admin/records', { method: 'PUT', body: { records } });
-    setBusy('');
-    if (r.status === 200) {
-      setSaved(r.data as PrivateRecord[]);
-      setItems([]);
-      onSaved();
-    } else {
-      setMessage(r.status === 401 ? 'Your session ended. Reload the page and sign in again.' : (r.data as { error: string }).error);
+    try {
+      const r = await api<PrivateRecord[] | { error: string }>('/api/admin/records', { method: 'PUT', body: { records } });
+      if (r.status === 200) {
+        setSaved(r.data as PrivateRecord[]);
+        setItems([]);
+        onSaved();
+      } else {
+        setMessage(errorText(r.status, r.data));
+      }
+    } catch {
+      setMessage('Could not reach the server. Check your connection and try again.');
+    } finally {
+      setBusy('');
     }
   }
 
@@ -151,7 +157,7 @@ export default function UploadReview({ onSaved }: { onSaved: () => void }) {
       )}
 
       {items.map((it, i) => (
-        <div className="card review-item" key={`${it.row.rowNumber}-${it.row.fullName}`}>
+        <div className="card review-item" key={it.row.rowNumber}>
           <div className="row">
             <label>
               Name
@@ -192,6 +198,7 @@ export default function UploadReview({ onSaved }: { onSaved: () => void }) {
               Sun {it.chart.planets.sun.sign} · Moon {it.chart.planets.moon.sign} · Rising {it.chart.rising ? it.chart.rising.sign : 'needs birth time'}
             </p>
           )}
+          {it.existing && <p className="muted">Updates the saved chart {it.existing.initials}. Same link and QR code.</p>}
           {it.status === 'error' && <p className="error" role="alert">Row {it.row.rowNumber}: {it.message}</p>}
           {it.status === 'needsReview' && (
             <label className="check">

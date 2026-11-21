@@ -10,10 +10,13 @@ import Qr from '../../../components/Qr';
 import { computeChart } from '../../../lib/batch';
 import { EVENTS } from '../../../lib/event';
 import { displayName } from '../../../lib/names';
+import { printTitle } from '../../../lib/printTitle';
 import type { PrivateRecord } from '../../../lib/records';
 
 function PrintView() {
-  const mode = useSearchParams().get('mode') === 'sheet' ? 'sheet' : 'charts';
+  const params = useSearchParams();
+  const mode = params.get('mode') === 'sheet' ? 'sheet' : 'charts';
+  const only = params.get('only');
   const [records, setRecords] = useState<PrivateRecord[] | null>(null);
   const [signedOut, setSignedOut] = useState(false);
   const [origin, setOrigin] = useState('');
@@ -23,12 +26,15 @@ function PrintView() {
     document.documentElement.dataset.theme = 'light';
     void api<PrivateRecord[]>('/api/admin/records').then((r) => {
       if (r.status === 200) {
-        setRecords([...r.data].sort((a, b) => a.initials.localeCompare(b.initials, undefined, { numeric: true })));
+        const all = [...r.data].sort((a, b) => a.initials.localeCompare(b.initials, undefined, { numeric: true }));
+        const picked = only ? all.filter((x) => x.slug === only) : all;
+        setRecords(picked);
+        document.title = printTitle(only && picked.length === 1 ? picked[0].initials : null);
       } else {
         setSignedOut(true);
       }
     });
-  }, []);
+  }, [only]);
 
   // Charts are recalculated here, in the browser, from the private records.
   const charts = useMemo(

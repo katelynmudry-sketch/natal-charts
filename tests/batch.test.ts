@@ -68,3 +68,45 @@ describe('computeChart', () => {
     expect(a.rising?.sign).not.toBe(b.rising?.sign);
   });
 });
+
+import { matchExisting, reviewReasons } from '../lib/batch';
+import type { PrivateRecord } from '../lib/records';
+
+describe('reviewReasons', () => {
+  it('flags an ambiguous date, even for a row that was fixed after a place error', () => {
+    expect(reviewReasons(row({ dateAmbiguous: true }), [toronto])).toHaveLength(1);
+  });
+  it('flags a bare place with several matches', () => {
+    expect(reviewReasons(row({ location: 'Toronto' }), [toronto, torontoOH])).toHaveLength(1);
+  });
+  it('has no reasons for a clear row', () => {
+    expect(reviewReasons(row(), [toronto])).toEqual([]);
+  });
+});
+
+const saved: PrivateRecord = {
+  slug: 'abcdefghijkl', initials: 'TP', fullName: 'Test Person One', contact: 'a@example.com', date: '1990-01-15', time: '14:15',
+  location: 'Toronto, Ontario, Canada', placeLabel: 'Hand picked place', latitude: 10, longitude: 20, zone: 'America/Toronto', paid: true,
+  event: 'solarium', herbalAlly: { text: 'Rose', link: '' }, createdAt: '2026-11-21T00:00:00.000Z', updatedAt: '2026-11-21T00:00:00.000Z',
+};
+
+describe('matchExisting', () => {
+  it('keeps the saved herbal ally and hand-picked place when the sheet row is unchanged', async () => {
+    const { items } = await buildBatch([row()], geocode, { delayMs: 0 });
+    const [m] = matchExisting(items, [saved]);
+    expect(m.existing?.slug).toBe('abcdefghijkl');
+    expect(m.places[0].label).toBe('Hand picked place');
+    expect(m.placeIndex).toBe(0);
+  });
+  it('warns when the name matches a saved chart but the date differs', async () => {
+    const { items } = await buildBatch([row({ date: '1991-02-02' })], geocode, { delayMs: 0 });
+    const [m] = matchExisting(items, [saved]);
+    expect(m.existing).toBeUndefined();
+    expect(m.status).toBe('needsReview');
+    expect(m.message).toMatch(/1990-01-15/);
+  });
+  it('leaves new people alone', async () => {
+    const { items } = await buildBatch([row({ fullName: 'Someone New' })], geocode, { delayMs: 0 });
+    expect(matchExisting(items, [saved])[0].existing).toBeUndefined();
+  });
+});

@@ -31,6 +31,7 @@ export default function RecordList({ records, onEdit }: Props) {
             <div className="muted">{r.fullName} · {r.contact || 'no contact'}</div>
           </div>
           <a className="btn" href={`/c/${r.slug}`} target="_blank" rel="noreferrer">Open chart</a>
+          <a className="btn" href={`/admin/print?mode=charts&only=${r.slug}`} target="_blank" rel="noreferrer">Print / PDF</a>
           <button type="button" className="btn primary" onClick={() => onEdit(r)}>Edit</button>
         </div>
       ))}

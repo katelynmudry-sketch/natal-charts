@@ -1,5 +1,14 @@
+/** "Santos, Maria" becomes "Maria Santos". Everything else is left alone. */
+function normalize(full: string): string {
+  const i = full.indexOf(',');
+  if (i === -1) return full;
+  const last = full.slice(0, i).trim();
+  const first = full.slice(i + 1).trim();
+  return first && last ? `${first} ${last}` : full.replace(',', ' ');
+}
+
 function words(full: string): string[] {
-  const w = full.trim().split(/\s+/).filter(Boolean);
+  const w = normalize(full).trim().split(/\s+/).filter(Boolean);
   if (w.length === 0) throw new Error('Name is empty.');
   return w;
 }
@@ -27,4 +36,9 @@ export function uniqueInitials(initials: string, taken: ReadonlySet<string>): st
     const candidate = `${initials}-${n}`;
     if (!taken.has(candidate)) return candidate;
   }
+}
+
+/** Identifies the same person across uploads: name (case and spacing ignored) plus birth date. */
+export function personKey(name: string, date: string): string {
+  return `${normalize(name).trim().replace(/\s+/g, ' ').toLowerCase()}|${date}`;
 }

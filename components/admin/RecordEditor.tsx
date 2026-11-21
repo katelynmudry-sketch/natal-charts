@@ -6,7 +6,7 @@ import { applyEdit } from '../../lib/editRecord';
 import { EVENTS } from '../../lib/event';
 import type { Place } from '../../lib/geo/geocode';
 import type { PrivateRecord } from '../../lib/records';
-import { api } from './api';
+import { api, errorText } from './api';
 import PlaceEditor from './PlaceEditor';
 
 interface Props {
@@ -55,7 +55,7 @@ export default function RecordEditor({ record, onSaved, onClose }: Props) {
         body: { record: fields, chart },
       });
       if (r.status === 200) onSaved(r.data as PrivateRecord);
-      else setError(r.status === 401 ? 'Your session ended. Reload and sign in again.' : (r.data as { error: string }).error);
+      else setError(errorText(r.status, r.data));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save.');
     } finally {
