@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { parseRows } from '../lib/excel/parse';
+
+const row = (o: Record<string, unknown>) => ({
+  Name: 'Test Person One',
+  Contact: 'test1@example.com',
+  DOB: '1990-01-15',
+  Time: '2:15 PM',
+  Location: 'Toronto, Ontario, Canada',
+  'Paid Y/N': 'Y',
+  ...o,
+});
+
+const one = (o: Record<string, unknown>) => {
+  const r = parseRows([row(o)]);
+  return r;
+};
+
+describe('parseRows times', () => {
+  it('parses 12 hour and 24 hour text to HH:mm', () => {
+    expect(one({ Time: '2:15 PM' }).rows[0].time).toBe('14:15');
+    expect(one({ Time: '14:15' }).rows[0].time).toBe('14:15');
+    expect(one({ Time: '12:05 AM' }).rows[0].time).toBe('00:05');
+    expect(one({ Time: '12:30 pm' }).rows[0].time).toBe('12:30');
+  });
+  it('parses an Excel time fraction', () => {
+    expect(one({ Time: 0.59375 }).rows[0].time).toBe('14:15');
+  });
+  it('treats unknown and blank as null', () => {
+    expect(one({ Time: 'unknown' }).rows[0].time).toBeNull();
+    expect(one({ Time: 'UNKNOWN' }).rows[0].time).toBeNull();
+    expect(one({ Time: '' }).rows[0].time).toBeNull();
+    expect(one({ Time: undefined }).rows[0].time).toBeNull();
+  });
+  it('errors on a time it cannot read, without dropping the row silently', () => {
+    const r = one({ Time: 'around lunch' });
+    expect(r.rows).toHaveLength(0);
+    expect(r.errors[0].message).toMatch(/time/i);
+  });
+});
+
+describe('parseRows dates', () => {
+  it('parses an Excel date serial', () => {
+    expect(one({ DOB: 32888 }).rows[0].date).toBe('1990-01-15');
+  });
+  it('parses ISO text', () => {
+    const r = one({ DOB: '1990-01-15' }).rows[0];
+    expect(r.date).toBe('1990-01-15');
+    expect(r.dateAmbiguous).toBe(false);
+  });
+  it('flags 03/04/1990 as ambiguous', () => {
+    expect(one({ DOB: '03/04/1990' }).rows[0].dateAmbiguous).toBe(true);
+  });
+  it('does not flag a slash date where one reading is impossible', () => {
+    const a = one({ DOB: '15/04/1990' }).rows[0];
+    expect(a.date).toBe('1990-04-15');
+    expect(a.dateAmbiguous).toBe(false);
+    const b = one({ DOB: '04/15/1990' }).rows[0];
+    expect(b.date).toBe('1990-04-15');
+    expect(b.dateAmbiguous).toBe(false);
+  });
+  it('does not flag a slash date where day and month are equal', () => {
+    expect(one({ DOB: '03/03/1990' }).rows[0].dateAmbiguous).toBe(false);
+  });
+  it('rejects an impossible date', () => {
+    const r = one({ DOB: '1990-02-31' });
+    expect(r.rows).toHaveLength(0);
+    expect(r.errors[0].message).toMatch(/date/i);
+  });
+});
+
+describe('parseRows rows', () => {
+  it('keeps paid Y, y, yes and YES; skips others without error', () => {
+    const r = parseRows([
+      row({ 'Paid Y/N': 'y' }),
+      row({ 'Paid Y/N': 'YES' }),
+      row({ 'Paid Y/N': 'N' }),
+      row({ 'Paid Y/N': 'no' }),
+      row({ 'Paid Y/N': '' }),
+    ]);
+    expect(r.rows).toHaveLength(2);
+    expect(r.errors).toHaveLength(0);
+  });
+  it('matches headers regardless of case and spacing', () => {
+    const r = parseRows([
+      { ' name ': 'Test Person Two', CONTACT: 'a@b.c', dob: '1985-06-01', TIME: '', location: 'Paris, France', 'paid y/n': 'Y', Extra: 'ignored' },
+    ]);
+    expect(r.rows[0].fullName).toBe('Test Person Two');
+    expect(r.rows[0].location).toBe('Paris, France');
+  });
+  it('reports a bad row but still parses the next good one, with spreadsheet row numbers', () => {
+    const r = parseRows([row({ DOB: 'not a date' }), row({ Name: 'Test Person Three' })]);
+    expect(r.errors[0].rowNumber).toBe(2);
+    expect(r.rows).toHaveLength(1);
+    expect(r.rows[0].rowNumber).toBe(3);
+  });
+  it('ignores fully blank rows without error', () => {
+    const r = parseRows([{ Name: '', Contact: '', DOB: '', Time: '', Location: '', 'Paid Y/N': '' }, row({})]);
+    expect(r.errors).toHaveLength(0);
+    expect(r.rows).toHaveLength(1);
+  });
+  it('errors when a paid row has no name or no location', () => {
+    expect(one({ Name: '' }).errors).toHaveLength(1);
+    expect(one({ Location: '' }).errors).toHaveLength(1);
+  });
+});
