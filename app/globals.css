@@ -138,3 +138,13 @@ summary { cursor: pointer; margin-bottom: 8px; }
   .card { padding: 10px; break-inside: avoid; }
   h1 { font-size: 26px; }
 }
+
+/* Admin: comfortable tap targets on phones */
+.review-item { display: flex; flex-direction: column; gap: 12px; }
+.place-editor { display: flex; flex-direction: column; gap: 10px; }
+.list-row { align-items: center; }
+.list-row .btn, .review-item .btn, .place-editor .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 600px) {
+  .row > label { min-width: 100%; }
+  .page { padding: 16px 16px 48px; }
+}

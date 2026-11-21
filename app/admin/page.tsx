@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Login from '../../components/admin/Login';
+import RecordEditor from '../../components/admin/RecordEditor';
+import RecordList from '../../components/admin/RecordList';
 import UploadReview from '../../components/admin/UploadReview';
 import { api } from '../../components/admin/api';
 import type { PrivateRecord } from '../../lib/records';
@@ -9,6 +11,7 @@ import type { PrivateRecord } from '../../lib/records';
 export default function AdminPage() {
   const [state, setState] = useState<'loading' | 'signedOut' | 'in'>('loading');
   const [records, setRecords] = useState<PrivateRecord[]>([]);
+  const [editing, setEditing] = useState<PrivateRecord | null>(null);
 
   const refresh = useCallback(async () => {
     const r = await api<PrivateRecord[]>('/api/admin/records');
@@ -31,10 +34,18 @@ export default function AdminPage() {
       {state === 'loading' && <p className="muted center">Loading…</p>}
       {state === 'signedOut' && <Login onDone={refresh} />}
       {state === 'in' && (
-        <>
-          <UploadReview onSaved={refresh} />
-          <p className="muted center">{records.length} saved chart{records.length === 1 ? '' : 's'}.</p>
-        </>
+        editing ? (
+          <RecordEditor
+            record={editing}
+            onClose={() => setEditing(null)}
+            onSaved={() => { setEditing(null); void refresh(); }}
+          />
+        ) : (
+          <>
+            <UploadReview onSaved={refresh} />
+            <RecordList records={records} onEdit={setEditing} />
+          </>
+        )
       )}
     </main>
   );
