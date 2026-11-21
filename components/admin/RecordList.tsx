@@ -1,7 +1,9 @@
 'use client';
 
+import { linksCsv } from '../../lib/links';
 import { displayName } from '../../lib/names';
 import type { PrivateRecord } from '../../lib/records';
+import { downloadText } from './api';
 
 interface Props {
   records: PrivateRecord[];
@@ -15,6 +17,13 @@ export default function RecordList({ records, onEdit }: Props) {
   return (
     <section className="card form" style={{ maxWidth: 900 }}>
       <h2>Saved charts ({records.length})</h2>
+      <div className="actions">
+        <a className="btn" href="/admin/print?mode=charts" target="_blank" rel="noreferrer">Print all charts</a>
+        <a className="btn" href="/admin/print?mode=sheet" target="_blank" rel="noreferrer">Print class sheet</a>
+        <button type="button" className="btn" onClick={() => downloadText('chart-links.csv', linksCsv(records, window.location.origin))}>
+          Download links file
+        </button>
+      </div>
       {sorted.map((r) => (
         <div className="row list-row" key={r.slug}>
           <div style={{ flex: 1, minWidth: 160 }}>

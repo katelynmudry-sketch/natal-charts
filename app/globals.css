@@ -148,3 +148,14 @@ summary { cursor: pointer; margin-bottom: 8px; }
   .row > label { min-width: 100%; }
   .page { padding: 16px 16px 48px; }
 }
+
+/* Print view and class sheet */
+.print-chart { display: flex; flex-direction: column; gap: 12px; }
+.print-footer { display: flex; align-items: center; gap: 16px; margin-top: 8px; font-size: 14px; word-break: break-all; }
+.sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.sheet-cell { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 12px; break-inside: avoid; }
+.sheet-link { font-size: 12px; word-break: break-all; opacity: 0.8; }
+@media print {
+  .print-chart { break-after: page; page-break-after: always; }
+  .print-chart:last-child { break-after: auto; page-break-after: auto; }
+}
