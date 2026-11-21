@@ -1,0 +1,46 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import ChartLayout from '../../../components/ChartLayout';
+import FeatureCards from '../../../components/FeatureCards';
+import Sidebar from '../../../components/Sidebar';
+import Notes from '../../../components/Notes';
+import Booking from '../../../components/Booking';
+import PageActions from '../../../components/PageActions';
+import { loadChartPage } from '../../../lib/chartPage';
+import { EVENTS } from '../../../lib/event';
+import { blobStore } from '../../../lib/store';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Your natal chart',
+  robots: { index: false, follow: false },
+};
+
+export default async function ChartPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const pub = await loadChartPage(slug, blobStore);
+  if (!pub) notFound();
+
+  const event = EVENTS[pub.event] ?? EVENTS.solarium;
+  const first = pub.displayName.split(' ')[0];
+
+  return (
+    <main className="page">
+      <PageActions />
+      <header className="header">
+        <p className="brand">{event.brands.map((b) => b.name).join(' × ').toUpperCase()}</p>
+        <h1>{pub.displayName}</h1>
+      </header>
+      <div className="layout">
+        <div className="main-col">
+          <ChartLayout chart={pub.chart} />
+          <FeatureCards chart={pub.chart} ally={pub.herbalAlly} />
+          <Notes slug={pub.slug} firstName={first} />
+          <Booking event={event} />
+        </div>
+        <Sidebar chart={pub.chart} />
+      </div>
+    </main>
+  );
+}
