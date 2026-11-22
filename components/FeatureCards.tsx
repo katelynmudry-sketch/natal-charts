@@ -2,7 +2,8 @@ import type { Chart } from '../lib/astro/chart';
 import { moonPhaseLabel } from '../lib/astro/moonPhase';
 import type { PlanetId } from '../lib/astro/positions';
 import SignLabel from './SignLabel';
-import { MOON_CONTENT, SECT_CONTENT, byId, isTodo, planetInfo } from '../lib/content';
+import { ELEMENTS, elementBalance } from '../lib/astro/elements';
+import { ELEMENT_CONTENT, MOON_CONTENT, SECT_CONTENT, byId, isTodo, planetInfo } from '../lib/content';
 
 export interface HerbalAlly {
   text: string;
@@ -45,6 +46,7 @@ function Star({ name, planet, v }: { name: string; planet: PlanetId; v: Chart['s
 }
 
 export default function FeatureCards({ chart, ally }: { chart: Chart; ally: HerbalAlly }) {
+  const balance = elementBalance(chart);
   const { sect, chartRuler, dignified, stars, moonPhase, timeKnown } = chart;
 
   return (
@@ -85,6 +87,25 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
         {dignified.score <= 0 && (
           <p className="muted">No planet holds a positive essential dignity, so none stands out.</p>
         )}
+      </section>
+
+      <section className="card">
+        <h3>Elemental balance</h3>
+        <ul className="elements">
+          {ELEMENTS.map((e) => (
+            <li key={e}>
+              <span className="el-name">{e}</span>
+              <span className="el-bar"><span style={{ width: `${(balance.counts[e] / balance.total) * 100}%` }} /></span>
+              <span className="el-count">{balance.counts[e]}</span>
+            </li>
+          ))}
+        </ul>
+        <p>
+          Mostly <strong>{balance.dominant.join(' and ')}</strong>
+          {balance.scarce.length > 0 && <>, with {balance.scarce.every((e) => balance.counts[e] === 0) ? 'no' : 'little'} {balance.scarce.join(' or ')}</>}.
+        </p>
+        {!balance.includesRising && <p className="muted">Planets only, since the Rising sign needs a birth time.</p>}
+        {balance.dominant.map((e) => <Blurb key={e} list={ELEMENT_CONTENT} id={e} />)}
       </section>
 
       <section className="card">
