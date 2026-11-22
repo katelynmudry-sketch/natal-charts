@@ -1,0 +1,128 @@
+import * as XLSX from 'xlsx';
+
+export interface ParsedRow {
+  /** Spreadsheet row number (the header is row 1). */
+  rowNumber: number;
+  fullName: string;
+  contact: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** True when the text could be day/month or month/day. The date holds the month/day reading. */
+  dateAmbiguous: boolean;
+  /** HH:mm (24 hour), or null when unknown. */
+  time: string | null;
+  location: string;
+}
+
+export interface RowError {
+  rowNumber: number;
+  message: string;
+}
+
+/** Reads the first sheet of an .xlsx file. Dates and times stay as raw numbers. */
+export function readWorkbook(file: ArrayBuffer): Record<string, unknown>[] {
+  const wb = XLSX.read(file, { type: 'array', cellDates: false });
+  const sheet = wb.Sheets[wb.SheetNames[0]];
+  return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: true });
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function validYmd(y: number, m: number, d: number): string | null {
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return `${y}-${pad(m)}-${pad(d)}`;
+}
+
+function parseDate(v: unknown): { date: string; ambiguous: boolean } | null {
+  if (typeof v === 'number') {
+    // Excel serial days since 1899-12-30 (25569 days before the Unix epoch).
+    const ms = Math.round((v - 25569) * 86400000);
+    const dt = new Date(ms);
+    const out = validYmd(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    return out ? { date: out, ambiguous: false } : null;
+  }
+  const s = String(v ?? '').trim();
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+  if (m) {
+    const out = validYmd(+m[1], +m[2], +m[3]);
+    return out ? { date: out, ambiguous: false } : null;
+  }
+  m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s);
+  if (m) {
+    const a = +m[1];
+    const b = +m[2];
+    const y = +m[3];
+    const asMonthFirst = a <= 12 ? validYmd(y, a, b) : null;
+    const asDayFirst = b <= 12 ? validYmd(y, b, a) : null;
+    if (asMonthFirst && asDayFirst) return { date: asMonthFirst, ambiguous: a !== b };
+    const out = asMonthFirst ?? asDayFirst;
+    return out ? { date: out, ambiguous: false } : null;
+  }
+  return null;
+}
+
+/** Returns HH:mm, null for unknown/blank, or undefined when the value can't be read. */
+function parseTime(v: unknown): string | null | undefined {
+  if (v === undefined || v === null) return null;
+  if (typeof v === 'number') {
+    if (v < 0 || v >= 1) return undefined;
+    const total = Math.round(v * 24 * 60);
+    return `${pad(Math.floor(total / 60) % 24)}:${pad(total % 60)}`;
+  }
+  const s = String(v).trim().toLowerCase();
+  if (s === '' || s === 'unknown') return null;
+  const m = /^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm)?$/.exec(s);
+  if (!m) return undefined;
+  let h = +m[1];
+  const min = m[2] ? +m[2] : 0;
+  if (min > 59) return undefined;
+  if (m[3]) {
+    if (h < 1 || h > 12) return undefined;
+    h = (h % 12) + (m[3] === 'pm' ? 12 : 0);
+  } else if (h > 23) {
+    return undefined;
+  }
+  return `${pad(h)}:${pad(min)}`;
+}
+
+const isPaid = (v: unknown) => ['y', 'yes'].includes(String(v ?? '').trim().toLowerCase());
+
+export function parseRows(raw: Record<string, unknown>[]): { rows: ParsedRow[]; errors: RowError[] } {
+  const rows: ParsedRow[] = [];
+  const errors: RowError[] = [];
+
+  raw.forEach((rec, i) => {
+    const rowNumber = i + 2;
+    const cells: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(rec)) cells[k.trim().toLowerCase()] = v;
+    const text = (k: string) => String(cells[k] ?? '').trim();
+
+    const allBlank = ['name', 'contact', 'dob', 'time', 'location', 'paid y/n'].every((k) => text(k) === '');
+    if (allBlank || !isPaid(cells['paid y/n'])) return;
+
+    const fail = (message: string) => errors.push({ rowNumber, message });
+    const fullName = text('name');
+    const location = text('location');
+    if (!fullName) return fail('Name is missing.');
+    if (!location) return fail('Location is missing.');
+
+    const date = parseDate(cells['dob']);
+    if (!date) return fail(`Could not read the date "${text('dob')}". Use YYYY-MM-DD.`);
+
+    const time = parseTime(cells['time']);
+    if (time === undefined) return fail(`Could not read the time "${text('time')}". Use 2:15 PM, 14:15 or unknown.`);
+
+    rows.push({
+      rowNumber,
+      fullName,
+      contact: text('contact'),
+      date: date.date,
+      dateAmbiguous: date.ambiguous,
+      time,
+      location,
+    });
+  });
+
+  return { rows, errors };
+}

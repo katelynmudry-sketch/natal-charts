@@ -5,3 +5,6 @@
 dev.log
 *.tsbuildinfo
 out
+
+.superpowers
+.local-data
