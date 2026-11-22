@@ -1,5 +1,5 @@
 import type { Chart } from '../lib/astro/chart';
-import { MOON_PHASES, moonPhaseLabel } from '../lib/astro/moonPhase';
+import { moonPhaseLabel } from '../lib/astro/moonPhase';
 import type { PlanetId } from '../lib/astro/positions';
 import SignLabel from './SignLabel';
 import { MOON_CONTENT, SECT_CONTENT, byId, isTodo, planetInfo } from '../lib/content';
@@ -46,7 +46,6 @@ function Star({ name, planet, v }: { name: string; planet: PlanetId; v: Chart['s
 
 export default function FeatureCards({ chart, ally }: { chart: Chart; ally: HerbalAlly }) {
   const { sect, chartRuler, dignified, stars, moonPhase, timeKnown } = chart;
-  const phaseIdx = MOON_PHASES.indexOf(moonPhase.phase);
 
   return (
     <div className="cards">
@@ -103,10 +102,6 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
           <MoonIcon angle={moonPhase.angle} />
           <div>
             <p className="big">{moonPhaseLabel(moonPhase.phase)}</p>
-            <p className="muted">
-              Phase {phaseIdx + 1} of 8
-              {moonPhaseLabel(moonPhase.phase) !== moonPhase.phase && <> · Rudhyar: {moonPhase.phase}</>}
-            </p>
           </div>
         </div>
         <Blurb list={MOON_CONTENT} id={moonPhase.phase} />

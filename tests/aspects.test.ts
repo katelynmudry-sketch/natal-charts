@@ -28,7 +28,7 @@ import { MOON_PHASES, moonPhaseLabel } from '../lib/astro/moonPhase';
 describe('moonPhaseLabel', () => {
   it('says waxing or waning gibbous', () => {
     expect(moonPhaseLabel('Gibbous')).toBe('Waxing gibbous');
-    expect(moonPhaseLabel('Disseminating')).toBe('Waning gibbous');
+    expect(moonPhaseLabel('Disseminating')).toBe('Waning gibbous (Disseminating)');
   });
   it('leaves the other phases as they are', () => {
     for (const p of MOON_PHASES.filter((x) => x !== 'Gibbous' && x !== 'Disseminating')) expect(moonPhaseLabel(p)).toBe(p);
