@@ -68,10 +68,14 @@ export function fileStore(dir: string): Store {
  * Vercel Blob. Two stores: a public one for student charts and a private one for admin records.
  * Each has its own token (BLOB_PUBLIC_TOKEN, BLOB_PRIVATE_TOKEN).
  */
-// Connecting a store in the Vercel dashboard with the prefix BLOB_PUBLIC or BLOB_PRIVATE creates
-// BLOB_PUBLIC_READ_WRITE_TOKEN / BLOB_PRIVATE_READ_WRITE_TOKEN, so those names work too.
-const publicToken = () => process.env.BLOB_PUBLIC_TOKEN || process.env.BLOB_PUBLIC_READ_WRITE_TOKEN;
-const privateToken = () => process.env.BLOB_PRIVATE_TOKEN || process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;
+// One private store is enough: BLOB_READ_WRITE_TOKEN (what Vercel creates when a store is connected).
+// If a separate public store is ever added, BLOB_PUBLIC_TOKEN (or BLOB_PUBLIC_READ_WRITE_TOKEN) is used for the
+// public charts; otherwise charts live in the private store, and are still only ever read by the server.
+const privateToken = () =>
+  process.env.BLOB_PRIVATE_TOKEN || process.env.BLOB_PRIVATE_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
+const dedicatedPublicToken = () => process.env.BLOB_PUBLIC_TOKEN || process.env.BLOB_PUBLIC_READ_WRITE_TOKEN;
+const chartToken = () => dedicatedPublicToken() || privateToken();
+const chartAccess = (): 'public' | 'private' => (dedicatedPublicToken() ? 'public' : 'private');
 
 async function readJson<T>(pathname: string, access: 'public' | 'private', token: string | undefined): Promise<T | null> {
   const res = await get(pathname, { access, token, useCache: false });
@@ -91,8 +95,8 @@ async function writeJson(pathname: string, value: unknown, access: 'public' | 'p
 }
 
 export const blobStore: Store = {
-  putPublic: (c) => writeJson(`charts/${c.slug}.json`, c, 'public', publicToken()),
-  getPublic: (slug) => readJson<PublicChart>(`charts/${slug}.json`, 'public', publicToken()),
+  putPublic: (c) => writeJson(`charts/${c.slug}.json`, c, chartAccess(), chartToken()),
+  getPublic: (slug) => readJson<PublicChart>(`charts/${slug}.json`, chartAccess(), chartToken()),
   putPrivate: (r) => writeJson(`admin/${r.slug}.json`, r, 'private', privateToken()),
   getPrivate: (slug) => readJson<PrivateRecord>(`admin/${slug}.json`, 'private', privateToken()),
   async listPrivate() {
