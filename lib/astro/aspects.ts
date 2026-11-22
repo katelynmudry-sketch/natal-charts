@@ -1,14 +1,16 @@
 import { norm180 } from './util';
 import type { PlanetId } from './positions';
 
-/** Same aspects and orbs as the Solarium chart app. */
+/**
+ * Aspects drawn on the wheel, with the orbs from the Solarium chart app.
+ * Opposition and square are solid lines; trine and sextile are dotted. Quincunx is not shown.
+ */
 export const ASPECTS = [
   { name: 'Conjunction', degrees: 0, orb: 8, dotted: false },
   { name: 'Opposition', degrees: 180, orb: 8, dotted: false },
-  { name: 'Trine', degrees: 120, orb: 8, dotted: false },
   { name: 'Square', degrees: 90, orb: 8, dotted: false },
-  { name: 'Sextile', degrees: 60, orb: 6, dotted: false },
-  { name: 'Quincunx', degrees: 150, orb: 3, dotted: true },
+  { name: 'Trine', degrees: 120, orb: 8, dotted: true },
+  { name: 'Sextile', degrees: 60, orb: 6, dotted: true },
 ] as const;
 
 export interface Aspect {

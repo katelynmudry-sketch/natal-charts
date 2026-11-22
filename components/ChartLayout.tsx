@@ -125,7 +125,7 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
           const p2 = pointAt(byIdPlaced[asp.planet2].total, WEB_R);
           return (
             <line key={i} x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="var(--gold)" strokeWidth="1.5"
-              strokeDasharray={asp.dotted ? '4,4' : undefined} opacity="0.7" />
+              strokeDasharray={asp.dotted ? '1.5,4' : undefined} strokeLinecap={asp.dotted ? 'round' : undefined} opacity="0.7" />
           );
         })}
 
