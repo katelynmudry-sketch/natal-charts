@@ -37,7 +37,6 @@ export default function Sidebar({ chart }: { chart: Chart }) {
               <div className="planet-name" style={{ color: info.color }}>
                 {info.title}{p.retrograde && <span className="tag">retrograde</span>}
               </div>
-              {info.rules.length > 0 && <div className="muted italic">Rules: {info.rules.join(', ')}</div>}
               <div className="blurb">{info.text}</div>
               <div className="placement">
                 {moonSplit
