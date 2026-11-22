@@ -94,7 +94,7 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
               <text x={CX + Math.cos(mid) * 228} y={CY + Math.sin(mid) * 228} textAnchor="middle" dominantBaseline="middle"
                 fill="var(--ink)" fontSize={sign.length > 8 ? 11 : 12.5} fontWeight="700" style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>{sign}</text>
               <text x={CX + Math.cos(mid) * 228} y={CY + Math.sin(mid) * 228 + 14} textAnchor="middle" dominantBaseline="middle"
-                fill="var(--gold)" fontSize="10" fontWeight="500" style={{ fontStyle: 'italic', opacity: 0.9 }}>{keyword}</text>
+                fill="var(--ink)" fontSize="10" fontWeight="500" style={{ fontStyle: 'italic' }}>{keyword}</text>
               {known && (
                 <text x={CX + Math.cos(mid) * 184} y={CY + Math.sin(mid) * 184} textAnchor="middle" dominantBaseline="middle"
                   fill="var(--gold)" fontSize="13" fontWeight="700" opacity="0.9">{i + 1}</text>
