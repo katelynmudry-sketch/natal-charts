@@ -35,14 +35,15 @@ export default function Sidebar({ chart }: { chart: Chart }) {
             <div className="glyph" style={{ background: info.color, color: id === 'pluto' ? '#fff' : '#0a0e27' }}>{info.symbol}</div>
             <div>
               <div className="planet-name" style={{ color: info.color }}>
-                {info.title}{p.retrograde && <span className="tag">retrograde</span>}
+                {info.title}
+                <span className="placement">
+                  {moonSplit
+                    ? chart.moonSigns.map((sg, n) => <span key={sg}>{n > 0 && ' or '}<SignLabel sign={sg} /></span>)
+                    : <><SignLabel sign={p.sign} /> <span className="deg">{fmt(p.degree)}</span></>}
+                </span>
+                {p.retrograde && <span className="tag">retrograde</span>}
               </div>
               <div className="blurb">{info.text}</div>
-              <div className="placement">
-                {moonSplit
-                  ? chart.moonSigns.map((s, n) => <span key={s}>{n > 0 && ' or '}<SignLabel sign={s} /></span>)
-                  : <><SignLabel sign={p.sign} /> {fmt(p.degree)}</>}
-              </div>
             </div>
           </div>
         );
