@@ -7,6 +7,7 @@ import { api } from '../../../components/admin/api';
 import ChartLayout from '../../../components/ChartLayout';
 import FeatureCards from '../../../components/FeatureCards';
 import Qr from '../../../components/Qr';
+import Sidebar from '../../../components/Sidebar';
 import { computeChart } from '../../../lib/batch';
 import { EVENTS } from '../../../lib/event';
 import { displayName } from '../../../lib/names';
@@ -65,8 +66,13 @@ function PrintView() {
                 <p className="brand">{event.brands.map((b) => b.name).join(' × ').toUpperCase()}</p>
                 <h1>{displayName(r.fullName)}</h1>
               </header>
-              <ChartLayout chart={charts[i]} />
-              <FeatureCards chart={charts[i]} ally={r.herbalAlly} />
+              <div className="layout">
+                <div className="main-col">
+                  <ChartLayout chart={charts[i]} />
+                  <FeatureCards chart={charts[i]} ally={r.herbalAlly} />
+                </div>
+                <Sidebar chart={charts[i]} />
+              </div>
               <footer className="print-footer">
                 <Qr url={link} size={110} />
                 <div>
