@@ -5,7 +5,7 @@ import type { Chart } from '../lib/astro/chart';
 import { ALL_PLANETS, MODERN_PLANETS, type PlanetId } from '../lib/astro/positions';
 import { findAspects } from '../lib/astro/aspects';
 import { SIGNS, SIGN_SYMBOLS, signIndex } from '../lib/astro/util';
-import { HOUSE_CONTENT, PLANET_CONTENT, SIGN_CONTENT, planetInfo } from '../lib/content';
+import { HOUSE_CONTENT, PLANET_CONTENT, SIGN_CONTENT, nodeInfo, planetInfo } from '../lib/content';
 
 const CX = 400;
 const CY = 400;
@@ -59,6 +59,16 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
     return rows.map((r, i) => {
       const p = pointAt(angles[i], RING);
       return { ...r, angle: angles[i], radius: RING, x: p.x, y: p.y };
+    });
+  }, [chart, known]);
+
+  /** Same angle math as the planets: house number times 30 plus degrees in sign (sign index when time is unknown). */
+  const nodeMarks = useMemo(() => {
+    if (!chart.nodes) return [];
+    return (['north', 'south'] as const).map((which) => {
+      const n = chart.nodes![which];
+      const houseIdx = known ? (n.house as number) - 1 : signIndex(n.lon);
+      return { ...nodeInfo(`${which}-node`), sign: n.sign, degree: n.degree, total: houseIdx * 30 + n.degree };
     });
   }, [chart, known]);
 
@@ -120,6 +130,22 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
           return <line key={`tick-${p.id}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={planetInfo(p.id).color} strokeWidth="2.5" />;
         })}
 
+        {/* Lunar nodes: a short tick on the outer edge of the rim plus a small muted glyph just inside the zodiac band.
+            Display only; they are not part of the planet fanning or the aspect web. */}
+        {nodeMarks.map((n) => {
+          const t1 = pointAt(n.total, 175);
+          const t2 = pointAt(n.total, 183);
+          const g = pointAt(n.total, 196);
+          return (
+            <g key={n.id}>
+              <line x1={t1.x} y1={t1.y} x2={t2.x} y2={t2.y} stroke="var(--gold)" strokeWidth="2" opacity="0.9" />
+              <text x={g.x} y={g.y} textAnchor="middle" dominantBaseline="middle" fill="var(--gold)" fontSize="16" className="zsym"
+                stroke="var(--wheel-outer)" strokeWidth="3" paintOrder="stroke">{n.symbol}</text>
+              <title>{`${n.title} ${n.sign} ${Math.floor(n.degree)}°`}</title>
+            </g>
+          );
+        })}
+
         {aspects.map((asp, i) => {
           const p1 = pointAt(byIdPlaced[asp.planet1].total, WEB_R);
           const p2 = pointAt(byIdPlaced[asp.planet2].total, WEB_R);
@@ -146,9 +172,16 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
               <text x={pos.x} y={pos.y} textAnchor="middle" dominantBaseline="middle"
                 fill={p.id === 'pluto' ? '#fff' : '#0a0e27'} fontSize={outer ? 13 : 18} fontWeight="700"
                 style={{ pointerEvents: 'none' }}>{info.symbol}</text>
-              {p.retrograde && (
-                <text x={pos.x + r + 3} y={pos.y + r} fill="var(--ink)" fontSize="11" fontWeight="700">℞</text>
-              )}
+              {p.retrograde && (() => {
+                // Sits just inside the glyph, toward the centre, where no neighbouring glyph can be.
+                const len = Math.hypot(CX - pos.x, CY - pos.y) || 1;
+                const rx = pos.x + ((CX - pos.x) / len) * (r + 9);
+                const ry = pos.y + ((CY - pos.y) / len) * (r + 9);
+                return (
+                  <text x={rx} y={ry} textAnchor="middle" dominantBaseline="middle" fill="var(--ink)" fontSize="12" fontWeight="700"
+                    stroke="var(--wheel-inner)" strokeWidth="3" paintOrder="stroke">℞</text>
+                );
+              })()}
               <title>{`${info.title}${p.retrograde ? ' (retrograde)' : ''}`}</title>
             </g>
           );

@@ -4,6 +4,7 @@ import { wholeSignHouse } from './houses';
 import { sect, type Sect } from './sect';
 import { chartRuler, mostDignified } from './chartRuler';
 import { visibility, type Visibility } from './visibility';
+import { lunarNodes, type LunarNodes } from './nodes';
 import { moonPhase, type MoonPhaseResult } from './moonPhase';
 import { degreeInSign, signOf, type Sign } from './util';
 import { localDayBounds, toUtc, type LocalBirth } from '../time/toUtc';
@@ -32,6 +33,8 @@ export interface Chart {
   moonPhase: MoonPhaseResult;
   /** Unknown time only: both signs if the Moon changed sign during the local day. */
   moonSigns: Sign[];
+  /** Mean lunar nodes. Display only (not in aspects, sect, dignity or elements). Optional: charts saved before nodes existed lack it. */
+  nodes?: LunarNodes;
 }
 
 export function buildChart(input: ChartInput): Chart {
@@ -82,5 +85,6 @@ export function buildChart(input: ChartInput): Chart {
     stars,
     moonPhase: moonPhase(positions.moon.lon, sunLon),
     moonSigns,
+    nodes: lunarNodes(when, ascLon),
   };
 }

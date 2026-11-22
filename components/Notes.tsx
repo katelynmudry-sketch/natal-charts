@@ -38,7 +38,7 @@ export default function Notes({ slug, firstName }: { slug: string; firstName: st
   }
 
   return (
-    <section className="card wide no-print">
+    <section className="card wide no-print notes">
       <h3>My notes</h3>
       <textarea
         value={text}

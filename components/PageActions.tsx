@@ -2,18 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
-const THEME_KEY = 'natal-theme';
-
-/** Dark/white mode and print buttons for the student page. */
+/** Dark/white mode and print buttons for the student page. Every visit starts in dark mode. */
 export default function PageActions() {
   const [light, setLight] = useState(false);
 
   useEffect(() => {
-    try { if (window.localStorage.getItem(THEME_KEY) === 'light') setLight(true); } catch { /* ignore */ }
-  }, []);
-  useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
-    try { window.localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch { /* ignore */ }
   }, [light]);
 
   return (

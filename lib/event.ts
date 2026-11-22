@@ -18,6 +18,6 @@ export const isTodoValue = (v: string | undefined) => !v || v.trim().toUpperCase
 
 /** Where each of us lives online. Shown at the bottom of the app and the printout. */
 export const SITE_LINKS = [
-  { name: 'Katelyn Mudry', label: 'solariumherbs.com', url: 'https://solariumherbs.com' },
-  { name: 'Allissa Keane', label: 'akeane.ca', url: 'https://akeane.ca/' },
+  { name: 'Katelyn Mudry', label: 'solariumherbs.com', url: 'https://solariumherbs.com', logo: '/logos/solarium.png' },
+  { name: 'Allissa Keane', label: 'akeane.ca', url: 'https://akeane.ca/', logo: '/logos/akeane.png' },
 ];

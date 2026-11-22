@@ -1,4 +1,5 @@
 import planetsJson from '../content/planets.json';
+import nodesJson from '../content/nodes.json';
 import signsJson from '../content/signs.json';
 import housesJson from '../content/houses.json';
 import sectJson from '../content/sect.json';
@@ -24,6 +25,13 @@ export interface SignEntry extends Entry {
   line: string;
 }
 
+export interface NodeEntry extends Entry {
+  symbol: string;
+  color: string;
+}
+
+export const NODE_CONTENT = nodesJson as NodeEntry[];
+export const nodeInfo = (id: 'north-node' | 'south-node') => NODE_CONTENT.find((n) => n.id === id) as NodeEntry;
 export const PLANET_CONTENT = planetsJson as PlanetEntry[];
 export const SIGN_CONTENT = signsJson as SignEntry[];
 export const HOUSE_CONTENT = housesJson as Entry[];

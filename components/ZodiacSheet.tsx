@@ -32,7 +32,7 @@ function Rows() {
 export default function ZodiacSheet({ collapsible = false }: { collapsible?: boolean }) {
   if (collapsible) {
     return (
-      <details className="zodiac-sheet zodiac-collapsible">
+      <details className="zodiac-sheet zodiac-collapsible no-print">
         <summary><h2>The zodiac</h2></summary>
         <Rows />
       </details>

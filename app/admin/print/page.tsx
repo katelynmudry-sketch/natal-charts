@@ -7,6 +7,7 @@ import { api } from '../../../components/admin/api';
 import ChartLayout from '../../../components/ChartLayout';
 import FeatureCards from '../../../components/FeatureCards';
 import Qr from '../../../components/Qr';
+import BirthDetails from '../../../components/BirthDetails';
 import SiteLinks from '../../../components/SiteLinks';
 import Sidebar from '../../../components/Sidebar';
 import ZodiacSheet from '../../../components/ZodiacSheet';
@@ -67,6 +68,7 @@ function PrintView() {
               <header className="header">
                 <p className="brand">{event.brands.map((b) => b.name).join(' × ').toUpperCase()}</p>
                 <h1>{displayName(r.fullName)}</h1>
+                <BirthDetails birth={r} />
               </header>
               <div className="layout">
                 <div className="main-col">
