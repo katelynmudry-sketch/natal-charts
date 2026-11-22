@@ -7,6 +7,7 @@ import Notes from '../../../components/Notes';
 import SiteLinks from '../../../components/SiteLinks';
 import ZodiacSheet from '../../../components/ZodiacSheet';
 import Booking from '../../../components/Booking';
+import LayoutPicker from '../../../components/LayoutPicker';
 import PageActions from '../../../components/PageActions';
 import { loadChartPage } from '../../../lib/chartPage';
 import { EVENTS } from '../../../lib/event';
@@ -19,8 +20,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ChartPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ChartPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ layout?: string }>;
+}) {
   const { slug } = await params;
+  const { layout: wanted } = await searchParams;
+  const layout = wanted === 'a' || wanted === 'b' || wanted === 'c' ? wanted : '';
   const pub = await loadChartPage(slug, activeStore);
   if (!pub) notFound();
 
@@ -28,7 +37,8 @@ export default async function ChartPage({ params }: { params: Promise<{ slug: st
   const first = pub.displayName.split(' ')[0];
 
   return (
-    <main className="page">
+    <main className="page" data-layout={layout || undefined}>
+      <LayoutPicker current={layout} />
       <PageActions />
       <header className="header">
         <p className="brand">{event.brands.map((b) => b.name).join(' × ').toUpperCase()}</p>

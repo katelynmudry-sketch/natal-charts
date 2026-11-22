@@ -68,8 +68,10 @@ export function fileStore(dir: string): Store {
  * Vercel Blob. Two stores: a public one for student charts and a private one for admin records.
  * Each has its own token (BLOB_PUBLIC_TOKEN, BLOB_PRIVATE_TOKEN).
  */
-const publicToken = () => process.env.BLOB_PUBLIC_TOKEN;
-const privateToken = () => process.env.BLOB_PRIVATE_TOKEN;
+// Connecting a store in the Vercel dashboard with the prefix BLOB_PUBLIC or BLOB_PRIVATE creates
+// BLOB_PUBLIC_READ_WRITE_TOKEN / BLOB_PRIVATE_READ_WRITE_TOKEN, so those names work too.
+const publicToken = () => process.env.BLOB_PUBLIC_TOKEN || process.env.BLOB_PUBLIC_READ_WRITE_TOKEN;
+const privateToken = () => process.env.BLOB_PRIVATE_TOKEN || process.env.BLOB_PRIVATE_READ_WRITE_TOKEN;
 
 async function readJson<T>(pathname: string, access: 'public' | 'private', token: string | undefined): Promise<T | null> {
   const res = await get(pathname, { access, token, useCache: false });
@@ -113,4 +115,4 @@ export const blobStore: Store = {
  * does it fall back to files in .local-data (git-ignored), so the app can be tried on this computer.
  */
 export const activeStore: Store =
-  process.env.NODE_ENV === 'development' && !process.env.BLOB_PRIVATE_TOKEN ? fileStore('.local-data') : blobStore;
+  process.env.NODE_ENV === 'development' && !privateToken() ? fileStore('.local-data') : blobStore;
