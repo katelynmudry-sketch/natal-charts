@@ -1,49 +1,60 @@
+import { anyMatchesHint, rankPlaces, spellingVariants, splitLocation, type GeocodeResult } from './query';
+
 export interface Place {
   label: string;
   latitude: number;
   longitude: number;
   timezone: string;
+  /** Set when the typed name wasn't found and this spelling was used instead. */
+  corrected?: string;
 }
 
-interface OpenMeteoResult {
-  name: string;
-  admin1?: string;
-  country?: string;
-  country_code?: string;
-  latitude: number;
-  longitude: number;
-  timezone?: string;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchResults(name: string): Promise<GeocodeResult[]> {
+  const url =
+    'https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' + encodeURIComponent(name);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Place lookup failed. Check your connection and try again.');
+  const data = (await res.json()) as { results?: GeocodeResult[] };
+  return data.results ?? [];
 }
 
 /**
  * Looks up a birthplace with the free Open-Meteo geocoding API.
  * Only the place text is sent. It never sees the birth date, time or name.
- * "Toronto, Ontario, Canada" searches for "Toronto", then ranks matches that fit "Ontario" and "Canada".
+ * "Edmonton AB" and "Toronto, Ontario, Canada" both work: the first word(s) are searched and the
+ * province or country is used to rank matches. If nothing is found, common spelling slips are tried
+ * ("Winnepeg" finds Winnipeg) and the result is marked as corrected so it gets a second look.
  */
 export async function searchPlaces(text: string): Promise<Place[]> {
-  const parts = text.split(',').map((s) => s.trim()).filter(Boolean);
-  if (parts.length === 0) return [];
-  const url =
-    'https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' +
-    encodeURIComponent(parts[0]);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Place lookup failed. Check your connection and try again.');
-  const data = (await res.json()) as { results?: OpenMeteoResult[] };
-  const hints = parts.slice(1).map((s) => s.toLowerCase());
+  const { name, hints } = splitLocation(text);
+  if (!name) return [];
 
-  const scored = (data.results ?? [])
-    .filter((r) => r.timezone)
-    .map((r, i) => {
-      const hay = [r.admin1, r.country, r.country_code].filter(Boolean).join(' ').toLowerCase();
-      const score = hints.reduce((n, h) => n + (hay.includes(h) ? 1 : 0), 0);
-      return { r, score, i };
-    })
-    .sort((a, b) => b.score - a.score || a.i - b.i);
+  let results = await fetchResults(name);
+  let corrected: string | undefined;
+  if (results.length === 0) {
+    // Prefer a spelling whose result also fits the province or country that was typed
+    // ("Toranto, Ontario" should find Toronto, not Taranto in Italy). Keep the first other hit as a fallback.
+    let fallback: { variant: string; found: GeocodeResult[] } | null = null;
+    for (const variant of spellingVariants(name)) {
+      await sleep(120);
+      const found = await fetchResults(variant);
+      if (found.length === 0) continue;
+      if (anyMatchesHint(found, hints)) {
+        results = found;
+        corrected = variant;
+        fallback = null;
+        break;
+      }
+      fallback ??= { variant, found };
+    }
+    if (fallback) {
+      results = fallback.found;
+      corrected = fallback.variant;
+    }
+  }
 
-  return scored.map(({ r }) => ({
-    label: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
-    latitude: r.latitude,
-    longitude: r.longitude,
-    timezone: r.timezone as string,
-  }));
+  const ranked = rankPlaces(results, hints);
+  return corrected ? ranked.map((p) => ({ ...p, corrected })) : ranked;
 }

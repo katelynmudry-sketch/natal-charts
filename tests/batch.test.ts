@@ -120,3 +120,15 @@ describe('matchExisting', () => {
     expect(matchExisting(items, [saved])[0].existing).toBeUndefined();
   });
 });
+
+describe('reviewReasons with abbreviations and corrected spellings', () => {
+  it('trusts the top match when the location has a province abbreviation', () => {
+    expect(reviewReasons(row({ location: 'Edmonton AB' }), [toronto, torontoOH])).toEqual([]);
+  });
+  it('asks for a look when the spelling was corrected', () => {
+    const fixed: Place = { ...toronto, corrected: 'Toronto' };
+    const reasons = reviewReasons(row({ location: 'Toranto, Ontario' }), [fixed]);
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]).toMatch(/spelling/i);
+  });
+});

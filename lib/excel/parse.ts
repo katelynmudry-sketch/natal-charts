@@ -103,9 +103,11 @@ function parseTime(v: unknown): string | null | undefined {
 
 const isPaid = (v: unknown) => ['y', 'yes'].includes(String(v ?? '').trim().toLowerCase());
 
-export function parseRows(raw: Record<string, unknown>[]): { rows: ParsedRow[]; errors: RowError[] } {
+export function parseRows(raw: Record<string, unknown>[]): { rows: ParsedRow[]; errors: RowError[]; skipped: RowError[] } {
   const rows: ParsedRow[] = [];
   const errors: RowError[] = [];
+  /** Paid rows with no birth details yet. Reported as a note, not an error. */
+  const skipped: RowError[] = [];
 
   raw.forEach((rec, i) => {
     const rowNumber = i + 2;
@@ -119,6 +121,11 @@ export function parseRows(raw: Record<string, unknown>[]): { rows: ParsedRow[]; 
     const fail = (message: string) => errors.push({ rowNumber, message });
     const fullName = text('name');
     const location = text('location');
+    // Paid but nothing filled in: leave the row out instead of calling it an error.
+    if (text('dob') === '' && location === '') {
+      if (fullName) skipped.push({ rowNumber, message: `${fullName}: no birth details yet, skipped.` });
+      return;
+    }
     if (!fullName) return fail('Name is missing.');
 
     const date = parseDate(cells['dob']);
@@ -138,5 +145,5 @@ export function parseRows(raw: Record<string, unknown>[]): { rows: ParsedRow[]; 
     });
   });
 
-  return { rows, errors };
+  return { rows, errors, skipped };
 }

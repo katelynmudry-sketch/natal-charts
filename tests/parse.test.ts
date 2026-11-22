@@ -127,3 +127,23 @@ describe('messy real-world entries', () => {
     expect(r.rows[0].location).toBe('');
   });
 });
+
+describe('rows with no birth details', () => {
+  it('silently ignores a paid row that is completely empty', () => {
+    const r = parseRows([{ Name: '', Contact: '', DOB: '', Time: '', Location: '', 'Paid Y/N': 'Y' }]);
+    expect(r.rows).toHaveLength(0);
+    expect(r.errors).toHaveLength(0);
+    expect(r.skipped).toHaveLength(0);
+  });
+  it('skips a named row with no date and no location, and lists it as a note, not an error', () => {
+    const r = parseRows([{ Name: 'Test Person Four', Contact: 'x@example.com', DOB: '', Time: '', Location: '', 'Paid Y/N': 'Y' }]);
+    expect(r.rows).toHaveLength(0);
+    expect(r.errors).toHaveLength(0);
+    expect(r.skipped[0].rowNumber).toBe(2);
+    expect(r.skipped[0].message).toMatch(/no birth details/i);
+  });
+  it('still reports an error when there is a location but no date', () => {
+    const r = parseRows([{ Name: 'Test Person Five', Contact: '', DOB: '', Time: '', Location: 'Paris, France', 'Paid Y/N': 'Y' }]);
+    expect(r.errors).toHaveLength(1);
+  });
+});

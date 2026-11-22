@@ -24,6 +24,7 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
   const [event, setEvent] = useState(Object.keys(EVENTS)[0]);
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [rowErrors, setRowErrors] = useState<RowError[]>([]);
+  const [skipped, setSkipped] = useState<RowError[]>([]);
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [saved, setSaved] = useState<PrivateRecord[]>([]);
@@ -34,8 +35,9 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
     setSaved([]);
     setBusy('Reading the spreadsheet…');
     try {
-      const { rows, errors } = parseRows(readWorkbook(await file.arrayBuffer()));
+      const { rows, errors, skipped: notes } = parseRows(readWorkbook(await file.arrayBuffer()));
       setRowErrors(errors);
+      setSkipped(notes);
       if (rows.length === 0) {
         setItems([]);
         setMessage('No paid rows found. Check the Paid Y/N column.');
@@ -147,6 +149,14 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
       </details>
       {busy && <p className="muted" role="status">{busy}</p>}
       {message && <p className="error" role="alert">{message}</p>}
+      {skipped.length > 0 && (
+        <details>
+          <summary className="muted">{skipped.length} paid row{skipped.length === 1 ? '' : 's'} left out (no birth details)</summary>
+          <ul className="muted">
+            {skipped.map((e) => <li key={e.rowNumber}>Row {e.rowNumber}: {e.message}</li>)}
+          </ul>
+        </details>
+      )}
       {rowErrors.length > 0 && (
         <div className="error" role="alert">
           <strong>Skipped rows:</strong>

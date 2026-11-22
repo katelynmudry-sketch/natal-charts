@@ -1,6 +1,7 @@
 import { buildChart, type Chart } from './astro/chart';
 import type { ParsedRow } from './excel/parse';
 import type { Place } from './geo/geocode';
+import { splitLocation } from './geo/query';
 import { personKey } from './names';
 import type { PrivateRecord } from './records';
 
@@ -34,7 +35,10 @@ export function computeChart(birth: { date: string; time: string | null }, place
 export function reviewReasons(row: ParsedRow, places: Place[]): string[] {
   const reasons: string[] = [];
   if (row.dateAmbiguous) reasons.push('Confirm the date (day and month could be swapped).');
-  if (!row.location.includes(',') && places.length > 1) reasons.push('Several places match. Pick the right one.');
+  const bare = splitLocation(row.location).hints.length === 0;
+  if (bare && places.length > 1) reasons.push('Several places match. Pick the right one.');
+  const corrected = places[0]?.corrected;
+  if (corrected) reasons.push(`Spelling corrected to "${corrected}". Check it is the right place.`);
   return reasons;
 }
 
