@@ -104,6 +104,7 @@ summary { cursor: pointer; margin-bottom: 8px; }
 .planet-row { display: flex; gap: 12px; padding: 8px; background: var(--row); border-radius: 4px; border-left: 3px solid; }
 .glyph { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; color: #0a0e27; }
 .planet-name { font-size: 17px; font-weight: 600; }
+.sidebar-subhead { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; }
 
 .cards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
 .cards > .card { width: fit-content; max-width: min(100%, 340px); padding: 14px 16px; }
@@ -223,3 +224,68 @@ summary { cursor: pointer; margin-bottom: 8px; }
 
 .site-links { text-align: center; font-size: 15px; padding: 8px 0; }
 .print-footer .site-links { text-align: left; padding: 6px 0 0; font-size: 13px; word-break: normal; }
+
+/* Print-only blocks: hidden on screen, shown on paper. Paper is always white mode. */
+.print-only { display: none; }
+@media print { .print-only { display: flex; } }
+@media print {
+  .print-only.print-page-two { gap: 4px; }
+  .print-only .site-links { padding: 2px 0 0; }
+  .print-only .header h1 { font-size: 22px; }
+}
+@media print { .zoom-inner { width: 100% !important; } .zoom-frame { overflow: visible !important; max-height: none !important; border: 0 !important; } }
+
+/* Print: the two lunar node rows must still fit on page 2, so they run tighter than the planet rows. */
+@media print {
+  .sidebar-subhead { margin-top: 0; font-size: 11px; line-height: 1; }
+  .planet-row.node-row { padding: 3px 8px; align-items: center; }
+  .planet-row.node-row .glyph { width: 20px; height: 20px; font-size: 12px; }
+  .planet-row.node-row .planet-name { font-size: 14px; }
+}
+@media print {
+  .sidebar.full .planet-row { padding-top: 4px; padding-bottom: 4px; }
+}
+
+.sidebar-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.sidebar-collapsible > summary::-webkit-details-marker { display: none; }
+.sidebar-collapsible > summary h2 { margin: 0; flex: 1; }
+.sidebar-collapsible > summary::after { content: '+'; font-size: 24px; color: var(--gold); }
+.sidebar-collapsible[open] > summary::after { content: '−'; }
+.sidebar-collapsible[open] > summary { margin-bottom: 8px; }
+
+/* Paper: pale planet colours (Venus, Sun, Jupiter) vanish on white, so names in the cards print in ink like the sidebar ones. */
+@media print { .card [style*="color"] { color: var(--ink) !important; } }
+
+/* Logos: the artwork is dark ink, so on the dark page it sits on a soft cream plate. */
+.logo-plate { display: inline-flex; background: #f7f1e1; border-radius: 14px; padding: 8px 16px; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 56px; border-top: 1px solid var(--line); padding-top: 24px; }
+.site-footer-item { display: flex; align-items: center; gap: 16px; }
+.site-footer-item img { height: 64px; width: auto; display: block; }
+.site-footer-item p { display: flex; flex-direction: column; gap: 2px; font-size: 16px; }
+@media print {
+  .logo-plate { background: none; padding: 0; }
+  .site-footer { padding-top: 6px; gap: 6px 36px; }
+  .site-footer-item img { height: 40px; }
+  .site-footer-item p { font-size: 12px; }
+}
+@media print {
+  /* Page 2: the logos and websites fill the space under the zodiac sheet instead of spilling onto a third page. */
+  .print-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .print-right .zodiac-sheet { flex: none; }
+  .print-right .site-footer { flex-direction: column; align-items: flex-start; gap: 12px; border-top: 0; padding: 4px 6px 0; }
+  .print-right .site-footer-item img { height: 46px; }
+  .print-right .site-footer-item p { font-size: 13px; }
+}
+@media print { .logo-badge { display: none; } }
+@media print { .print-brand { display: block !important; } }
+
+/* Birth details under the name */
+.birth { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.birth-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 0; font-size: 18px; }
+.birth-line span + span::before { content: '·'; margin: 0 12px; color: var(--gold); }
+@media print {
+  .birth { gap: 1px; }
+  .birth-line { font-size: 13px; }
+  .birth-line span + span::before { margin: 0 8px; }
+}
+@media print { .chart-svg { max-width: 505px; } }

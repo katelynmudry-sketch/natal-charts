@@ -1,6 +1,6 @@
 import type { Chart } from '../lib/astro/chart';
 import { ALL_PLANETS } from '../lib/astro/positions';
-import { HOUSE_CONTENT, planetInfo } from '../lib/content';
+import { HOUSE_CONTENT, isTodo, nodeInfo, planetInfo } from '../lib/content';
 import SignLabel from './SignLabel';
 
 const fmt = (deg: number) => {
@@ -10,11 +10,9 @@ const fmt = (deg: number) => {
   return `${d}°${String(m).padStart(2, '0')}'`;
 };
 
-export default function Sidebar({ chart, full = false }: { chart: Chart; full?: boolean }) {
-  return (
-    <aside className={full ? 'sidebar full' : 'sidebar'}>
-      <h2>Your placements</h2>
-
+export default function Sidebar({ chart, full = false, hideInPrint = false, collapsible = false }: { chart: Chart; full?: boolean; hideInPrint?: boolean; collapsible?: boolean }) {
+  const rows = (
+    <>
       {chart.rising && (
         <div className="planet-row" style={{ borderLeftColor: '#d4a843' }}>
           <div className="glyph" style={{ background: '#d4a843' }}>↑</div>
@@ -35,7 +33,7 @@ export default function Sidebar({ chart, full = false }: { chart: Chart; full?: 
         const p = chart.planets[id];
         const moonSplit = id === 'moon' && !chart.timeKnown && chart.moonSigns.length > 1;
         return (
-          <div key={id} className="planet-row" style={{ borderLeftColor: info.color }}>
+          <div key={id} data-planet={id} className="planet-row" style={{ borderLeftColor: info.color }}>
             <div className="glyph" style={{ background: info.color, color: id === 'pluto' ? '#fff' : '#0a0e27' }}>{info.symbol}</div>
             <div>
               <div className="planet-name" style={{ color: info.color }}>
@@ -52,6 +50,44 @@ export default function Sidebar({ chart, full = false }: { chart: Chart; full?: 
           </div>
         );
       })}
+
+      {chart.nodes && (
+        <>
+          <h3 className="sidebar-subhead">Lunar nodes</h3>
+          {(['north', 'south'] as const).map((which) => {
+            const info = nodeInfo(`${which}-node`);
+            const n = chart.nodes![which];
+            return (
+              <div key={which} className="planet-row node-row" style={{ borderLeftColor: info.color }}>
+                <div className="glyph zsym" style={{ background: info.color }}>{info.symbol}</div>
+                <div>
+                  <div className="planet-name" style={{ color: info.color }}>
+                    {info.title}
+                    <span className="placement"><SignLabel sign={n.sign} /> <span className="deg">{fmt(n.degree)}</span></span>
+                  </div>
+                  {!isTodo(info.text) && <div className="blurb">{info.text}</div>}
+                </div>
+              </div>
+            );
+          })}
+        </>
+      )}
+    </>
+  );
+
+  /* The live page folds the list under a tap-to-open heading (open to start with); paper always shows it open. */
+  if (collapsible) {
+    return (
+      <details className={'sidebar sidebar-collapsible' + (hideInPrint ? ' no-print' : '')} open>
+        <summary><h2>Your placements</h2></summary>
+        {rows}
+      </details>
+    );
+  }
+  return (
+    <aside className={(full ? 'sidebar full' : 'sidebar') + (hideInPrint ? ' no-print' : '')}>
+      <h2>Your placements</h2>
+      {rows}
     </aside>
   );
 }
