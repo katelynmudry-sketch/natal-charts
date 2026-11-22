@@ -20,6 +20,8 @@ export interface PlanetEntry extends Entry {
 }
 export interface SignEntry extends Entry {
   keyword: string;
+  /** One plain line for the zodiac cheat sheet. Reworded in our own words from Katelyn's course notes, not verbatim. Katelyn to edit. */
+  line: string;
 }
 
 export const PLANET_CONTENT = planetsJson as PlanetEntry[];

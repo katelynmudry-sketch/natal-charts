@@ -10,9 +10,9 @@ const fmt = (deg: number) => {
   return `${d}°${String(m).padStart(2, '0')}'`;
 };
 
-export default function Sidebar({ chart }: { chart: Chart }) {
+export default function Sidebar({ chart, full = false }: { chart: Chart; full?: boolean }) {
   return (
-    <aside className="sidebar">
+    <aside className={full ? 'sidebar full' : 'sidebar'}>
       <h2>Your placements</h2>
 
       {chart.rising && (

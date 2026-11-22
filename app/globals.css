@@ -133,7 +133,7 @@ summary { cursor: pointer; margin-bottom: 8px; }
   .layout { gap: 12px; }
   .chart-svg { max-width: 560px; }
   .sidebar { width: 300px; padding: 10px; gap: 4px; }
-  .sidebar .blurb { display: none; }
+  .sidebar:not(.full) .blurb { display: none; }
   .cards { gap: 8px; }
   .card { padding: 10px; break-inside: avoid; }
   h1 { font-size: 26px; }
@@ -177,3 +177,49 @@ summary { cursor: pointer; margin-bottom: 8px; }
 .el-bar { flex: 1; min-width: 90px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .el-bar > span { display: block; height: 100%; background: var(--gold); }
 .el-count { width: 14px; text-align: right; font-weight: 700; }
+
+/* Zodiac cheat sheet and the second printed page */
+.zodiac-sheet { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.zodiac-row { display: flex; gap: 12px; padding: 6px 8px; background: var(--row); border-radius: 4px; }
+.zodiac-glyph { font-size: 26px; width: 34px; text-align: center; color: var(--gold); flex-shrink: 0; }
+.zodiac-meta, .zodiac-line { font-size: 14px; }
+.zodiac-line { opacity: 0.85; }
+.zodiac-ruler { font-weight: 600; }
+.print-page-two { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+@media print {
+  .print-page-two { break-before: page; page-break-before: always; margin-top: 0; }
+  .zodiac-sheet { padding: 10px; gap: 4px; }
+  .sidebar.full .blurb { font-size: 12px; line-height: 1.3; }
+  .zodiac-row { break-inside: avoid; }
+}
+
+.zodiac-collapsible > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.zodiac-collapsible > summary::-webkit-details-marker { display: none; }
+.zodiac-collapsible > summary h2 { margin: 0; }
+.zodiac-collapsible > summary::after { content: '+'; font-size: 24px; color: var(--gold); }
+.zodiac-collapsible[open] > summary::after { content: '−'; }
+.zodiac-collapsible[open] { gap: 8px; }
+
+/* Print: page 2 is always planets beside the zodiac, even though the paper is narrower than the phone breakpoint. */
+@media print {
+  .print-page-two .layout { flex-direction: row; align-items: flex-start; }
+  .print-page-two .sidebar { width: 300px; flex-shrink: 0; }
+  /* Pale planet colours disappear on white paper, so names print in ink; the round glyph keeps the colour. */
+  .sidebar .planet-name, .zodiac-ruler { color: var(--ink) !important; }
+}
+
+/* Print polish: breathing room at the sides, softer rounded edges, a shorter zodiac sheet. */
+@media print {
+  .print-chart { padding: 0 0.25in; }
+  .sidebar, .zodiac-sheet, .card { border-radius: 14px; border-color: var(--line); }
+  .sidebar { padding: 14px; gap: 6px; }
+  .planet-row, .zodiac-row { border-radius: 10px; }
+  .zodiac-sheet { padding: 14px; gap: 5px; }
+  .zodiac-row { padding: 5px 10px; align-items: center; }
+  .zodiac-glyph { font-size: 22px; width: 30px; }
+  .zodiac-head { font-size: 14px; }
+  .zodiac-meta, .zodiac-line { font-size: 12.5px; line-height: 1.3; }
+}
+
+.site-links { text-align: center; font-size: 15px; padding: 8px 0; }
+.print-footer .site-links { text-align: left; padding: 6px 0 0; font-size: 13px; word-break: normal; }

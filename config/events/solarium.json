@@ -1,7 +1,7 @@
 {
   "id": "solarium",
   "title": "Your natal chart",
-  "brands": [{ "name": "Solarium", "logo": "" }],
+  "brands": [{ "name": "Solarium Astrology", "logo": "" }],
   "hosts": [
     { "name": "Dr. Katelyn Mudry", "bookingUrl": "TODO", "blurb": "TODO" }
   ],

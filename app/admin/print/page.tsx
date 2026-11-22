@@ -7,7 +7,9 @@ import { api } from '../../../components/admin/api';
 import ChartLayout from '../../../components/ChartLayout';
 import FeatureCards from '../../../components/FeatureCards';
 import Qr from '../../../components/Qr';
+import SiteLinks from '../../../components/SiteLinks';
 import Sidebar from '../../../components/Sidebar';
+import ZodiacSheet from '../../../components/ZodiacSheet';
 import { computeChart } from '../../../lib/batch';
 import { EVENTS } from '../../../lib/event';
 import { displayName } from '../../../lib/names';
@@ -71,7 +73,6 @@ function PrintView() {
                   <ChartLayout chart={charts[i]} />
                   <FeatureCards chart={charts[i]} ally={r.herbalAlly} />
                 </div>
-                <Sidebar chart={charts[i]} />
               </div>
               <footer className="print-footer">
                 <Qr url={link} size={110} />
@@ -79,8 +80,20 @@ function PrintView() {
                   <strong>{r.initials}</strong>
                   <div>{link}</div>
                   <div className="muted">Scan to open your private chart page.</div>
+                  <SiteLinks />
                 </div>
               </footer>
+              <div className="print-page-two">
+                <header className="header">
+                  <p className="brand">{event.brands.map((b) => b.name).join(' × ').toUpperCase()}</p>
+                  <h1>{displayName(r.fullName)}</h1>
+                </header>
+                <div className="layout">
+                  <Sidebar chart={charts[i]} full />
+                  <ZodiacSheet />
+                </div>
+                <SiteLinks />
+              </div>
             </section>
           );
         })}

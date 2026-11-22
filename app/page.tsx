@@ -7,6 +7,7 @@ import FeatureCards from '../components/FeatureCards';
 import Sidebar from '../components/Sidebar';
 import Notes from '../components/Notes';
 import Booking from '../components/Booking';
+import SiteLinks from '../components/SiteLinks';
 import { buildChart, type Chart } from '../lib/astro/chart';
 import { EVENTS } from '../lib/event';
 
@@ -141,6 +142,7 @@ export default function Page() {
               <FeatureCards chart={result.chart} ally={result.form.ally} />
               <Notes slug="local" firstName={first} />
               <Booking event={event} />
+              <SiteLinks />
             </div>
             <Sidebar chart={result.chart} />
           </div>

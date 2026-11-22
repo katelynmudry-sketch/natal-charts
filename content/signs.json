@@ -1,14 +1,98 @@
 [
-  { "id": "Aries", "title": "Aries", "keyword": "The Warrior", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Taurus", "title": "Taurus", "keyword": "The Builder", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Gemini", "title": "Gemini", "keyword": "The Messenger", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Cancer", "title": "Cancer", "keyword": "The Nurturer", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Leo", "title": "Leo", "keyword": "The Performer", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Virgo", "title": "Virgo", "keyword": "The Analyst", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Libra", "title": "Libra", "keyword": "The Diplomat", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Scorpio", "title": "Scorpio", "keyword": "The Transformer", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Sagittarius", "title": "Sagittarius", "keyword": "The Seeker", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Capricorn", "title": "Capricorn", "keyword": "The Achiever", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Aquarius", "title": "Aquarius", "keyword": "The Innovator", "text": "TODO: Katelyn to write", "source": "" },
-  { "id": "Pisces", "title": "Pisces", "keyword": "The Mystic", "text": "TODO: Katelyn to write", "source": "" }
+  {
+    "id": "Aries",
+    "title": "Aries",
+    "keyword": "The Warrior",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Bold, spirited, pioneering"
+  },
+  {
+    "id": "Taurus",
+    "title": "Taurus",
+    "keyword": "The Builder",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Grounded, steadfast, resourceful"
+  },
+  {
+    "id": "Gemini",
+    "title": "Gemini",
+    "keyword": "The Messenger",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Curious, quick-witted, well-informed"
+  },
+  {
+    "id": "Cancer",
+    "title": "Cancer",
+    "keyword": "The Nurturer",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Nurturing, protective, devoted"
+  },
+  {
+    "id": "Leo",
+    "title": "Leo",
+    "keyword": "The Performer",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Warm-hearted, radiant, true to self"
+  },
+  {
+    "id": "Virgo",
+    "title": "Virgo",
+    "keyword": "The Analyst",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Observant, discerning, devoted to craft"
+  },
+  {
+    "id": "Libra",
+    "title": "Libra",
+    "keyword": "The Diplomat",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Fair-minded, graceful, relational"
+  },
+  {
+    "id": "Scorpio",
+    "title": "Scorpio",
+    "keyword": "The Transformer",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Deep, loyal, perceptive"
+  },
+  {
+    "id": "Sagittarius",
+    "title": "Sagittarius",
+    "keyword": "The Seeker",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Purposeful, optimistic, big-picture"
+  },
+  {
+    "id": "Capricorn",
+    "title": "Capricorn",
+    "keyword": "The Achiever",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Clever, fact-based, responsible"
+  },
+  {
+    "id": "Aquarius",
+    "title": "Aquarius",
+    "keyword": "The Innovator",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Original, visionary, independent"
+  },
+  {
+    "id": "Pisces",
+    "title": "Pisces",
+    "keyword": "The Mystic",
+    "text": "TODO: Katelyn to write",
+    "source": "",
+    "line": "Intuitive, compassionate, imaginative"
+  }
 ]

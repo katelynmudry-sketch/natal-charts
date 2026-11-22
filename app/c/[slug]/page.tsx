@@ -4,6 +4,8 @@ import ChartLayout from '../../../components/ChartLayout';
 import FeatureCards from '../../../components/FeatureCards';
 import Sidebar from '../../../components/Sidebar';
 import Notes from '../../../components/Notes';
+import SiteLinks from '../../../components/SiteLinks';
+import ZodiacSheet from '../../../components/ZodiacSheet';
 import Booking from '../../../components/Booking';
 import PageActions from '../../../components/PageActions';
 import { loadChartPage } from '../../../lib/chartPage';
@@ -13,7 +15,7 @@ import { activeStore } from '../../../lib/store';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Your natal chart',
+  title: 'Solarium Astrology',
   robots: { index: false, follow: false },
 };
 
@@ -36,8 +38,10 @@ export default async function ChartPage({ params }: { params: Promise<{ slug: st
         <div className="main-col">
           <ChartLayout chart={pub.chart} />
           <FeatureCards chart={pub.chart} ally={pub.herbalAlly} />
+          <ZodiacSheet collapsible />
           <Notes slug={pub.slug} firstName={first} />
           <Booking event={event} />
+          <SiteLinks />
         </div>
         <Sidebar chart={pub.chart} />
       </div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Solarium · Natal chart',
+  title: 'Solarium Astrology',
   description: 'Your natal chart, calculated in your browser.',
   robots: { index: false, follow: false },
 };
