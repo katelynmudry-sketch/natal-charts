@@ -167,3 +167,6 @@ summary { cursor: pointer; margin-bottom: 8px; }
   /* No colour of its own: it matches the sign name beside it. */
   font-weight: 400;
 }
+
+/* Sidebar placement line sits below the planet description */
+.sidebar .placement { margin-top: 6px; font-weight: 600; }
