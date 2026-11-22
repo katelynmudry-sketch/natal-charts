@@ -169,11 +169,13 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
           const x = CX + Math.cos(a) * R;
           const y = CY + Math.sin(a) * R;
           const words = HOUSE_CONTENT[i].text.split(', ');
+          // Same colour as this house's divider line (the colour of the planet that rules its sign).
+          const houseColor = rulerColor(SIGNS[(ascIdx + i) % 12]);
           return (
             <g key={`sig-${i}`}>
               {words.map((w, wi) => (
                 <text key={wi} x={x} y={y + (wi - words.length / 2 + 0.5) * 17} textAnchor={anchor}
-                  dominantBaseline="middle" fill="var(--ink)" fontSize="15" fontWeight="600">{w}</text>
+                  dominantBaseline="middle" fill={houseColor} fontSize="15" fontWeight="600">{w}</text>
               ))}
             </g>
           );
