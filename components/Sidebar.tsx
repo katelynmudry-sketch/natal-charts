@@ -1,6 +1,6 @@
 import type { Chart } from '../lib/astro/chart';
 import { ALL_PLANETS } from '../lib/astro/positions';
-import { planetInfo } from '../lib/content';
+import { HOUSE_CONTENT, planetInfo } from '../lib/content';
 import SignLabel from './SignLabel';
 
 const fmt = (deg: number) => {
@@ -19,8 +19,12 @@ export default function Sidebar({ chart }: { chart: Chart }) {
         <div className="planet-row" style={{ borderLeftColor: '#d4a843' }}>
           <div className="glyph" style={{ background: '#d4a843' }}>↑</div>
           <div>
-            <div className="planet-name" style={{ color: '#d4a843' }}>Rising</div>
-            <div><SignLabel sign={chart.rising.sign} /> {fmt(chart.rising.degree)}</div>
+            <div className="planet-name" style={{ color: '#d4a843' }}>
+              Rising
+              <span className="placement"><SignLabel sign={chart.rising.sign} /> <span className="deg">{fmt(chart.rising.degree)}</span></span>
+            </div>
+            {/* The Rising sign is the start of the 1st house, so it uses the 1st house description. */}
+            <div className="blurb">{HOUSE_CONTENT[0].text}</div>
             {chart.midheaven && <div className="muted">Midheaven: <SignLabel sign={chart.midheaven.sign} /> {fmt(chart.midheaven.degree)}</div>}
           </div>
         </div>
