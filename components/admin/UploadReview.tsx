@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { buildBatch, computeChart, matchExisting, reviewReasons, type BatchItem } from '../../lib/batch';
-import { parseRows, readWorkbook, type RowError } from '../../lib/excel/parse';
+import { HEADERS, parseRows, readPasted, readWorkbook, type RowError } from '../../lib/excel/parse';
 import { searchPlaces, type Place } from '../../lib/geo/geocode';
 import { EVENTS } from '../../lib/event';
 import { linksCsv } from '../../lib/links';
@@ -27,15 +27,28 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
   const [skipped, setSkipped] = useState<RowError[]>([]);
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
+  const [pasted, setPasted] = useState('');
   const [saved, setSaved] = useState<PrivateRecord[]>([]);
 
   async function onFile(file: File | undefined) {
     if (!file) return;
+    await load('Reading the spreadsheet…', async () => readWorkbook(await file.arrayBuffer()));
+  }
+
+  async function onPaste() {
+    if (!pasted.trim()) {
+      setMessage('Paste some rows first.');
+      return;
+    }
+    await load('Reading the pasted rows…', async () => readPasted(pasted));
+  }
+
+  async function load(label: string, read: () => Promise<Record<string, unknown>[]>) {
     setMessage('');
     setSaved([]);
-    setBusy('Reading the spreadsheet…');
+    setBusy(label);
     try {
-      const { rows, errors, skipped: notes } = parseRows(readWorkbook(await file.arrayBuffer()));
+      const { rows, errors, skipped: notes } = parseRows(await read());
       setRowErrors(errors);
       setSkipped(notes);
       if (rows.length === 0) {
@@ -142,6 +155,24 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
           Spreadsheet (.xlsx)
           <input type="file" accept=".xlsx" onChange={(e) => onFile(e.target.files?.[0])} disabled={!!busy} />
         </label>
+      </div>
+      <label>
+        Or paste rows from Excel or Google Sheets
+        <textarea
+          rows={6}
+          value={pasted}
+          onChange={(e) => setPasted(e.target.value)}
+          placeholder={HEADERS.join('\t') + '\nJane Doe\tjane@example.com\t1990-04-12\t2:15 PM\tPortland, OR\tY'}
+          disabled={!!busy}
+        />
+      </label>
+      <div className="actions">
+        <button type="button" className="btn" onClick={() => setPasted(HEADERS.join('\t') + '\n')} disabled={!!busy}>
+          Insert headers
+        </button>
+        <button type="button" className="btn primary" onClick={onPaste} disabled={!!busy || !pasted.trim()}>
+          Read pasted rows
+        </button>
       </div>
       <details>
         <summary>Signup form line for students</summary>

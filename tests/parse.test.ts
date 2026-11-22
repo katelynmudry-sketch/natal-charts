@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRows } from '../lib/excel/parse';
+import { parseRows, readPasted } from '../lib/excel/parse';
 
 const row = (o: Record<string, unknown>) => ({
   Name: 'Test Person One',
@@ -145,5 +145,29 @@ describe('rows with no birth details', () => {
   it('still reports an error when there is a location but no date', () => {
     const r = parseRows([{ Name: 'Test Person Five', Contact: '', DOB: '', Time: '', Location: 'Paris, France', 'Paid Y/N': 'Y' }]);
     expect(r.errors).toHaveLength(1);
+  });
+});
+
+describe('readPasted', () => {
+  it('reads tab separated rows with a header row', () => {
+    const text = 'Name\tContact\tDOB\tTime\tLocation\tPaid Y/N\nJane Doe\tj@x.com\t1990-04-12\t2:15 PM\tPortland, OR\tY';
+    const { rows } = parseRows(readPasted(text));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ fullName: 'Jane Doe', date: '1990-04-12', time: '14:15', location: 'Portland, OR' });
+  });
+  it('assumes the standard column order when there is no header row', () => {
+    const { rows } = parseRows(readPasted('Jane Doe\tj@x.com\t1990-04-12\tunknown\tPortland, OR\tY'));
+    expect(rows[0]).toMatchObject({ fullName: 'Jane Doe', time: null });
+  });
+});
+
+describe('readPasted without a paid column', () => {
+  it('counts every pasted row as paid', () => {
+    const { rows } = parseRows(readPasted('Name\tContact\tDOB\tTime\tLocation\nJane Doe\tj@x.com\t1990-04-12\t2:15 PM\tPortland, OR'));
+    expect(rows).toHaveLength(1);
+  });
+  it('counts rows as paid when the paid column is blank', () => {
+    const { rows } = parseRows(readPasted('Jane Doe\tj@x.com\t1990-04-12\t2:15 PM\tPortland, OR\t'));
+    expect(rows).toHaveLength(1);
   });
 });

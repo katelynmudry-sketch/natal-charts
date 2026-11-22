@@ -112,3 +112,72 @@ console.log(`DOMINANT ELEMENT per chart (ties count for each; ${n} charts):\n  $
 console.log(`MOST DIGNIFIED planet per chart:\n  ${line(dignified, n)}\n`);
 console.log(`CHART RULER (${timed} timed charts):\n  ${timed ? line(ruler, timed) : 'none'}\n`);
 console.log(`RETROGRADE counts (charts with that planet retrograde, of ${n}):\n  ${retro.size ? line(retro, n) : 'none'}`);
+
+// ---------- Extra stats ----------
+const INNER = ['sun', 'moon', 'mercury', 'venus', 'mars'];
+const MODES = ['Cardinal', 'Fixed', 'Mutable'];
+const modeOf = (sign) => MODES[SIGNS.indexOf(sign) % 3];
+const pad = (k, w = 12) => String(k).padEnd(w);
+console.log('\n================ EXTRA STATS ================\n');
+
+// Missing / thin elements per person
+const zeroEl = tally(), oneEl = tally(), spread = tally();
+let anyMissing = 0;
+// Modalities, moon phases, sect, stars, sun/moon links, stelliums
+const modes = tally(), phases = tally(), sectT = tally(), mStar = tally(), vStar = tally();
+let mBeams = 0, vBeams = 0, sameSign = 0, sameEl = 0, compatEl = 0, sunRisingSame = 0, threeEls = 0;
+const stellSigns = tally(), retroPer = tally();
+let stelliumCharts = 0, biggestStellium = 0, maxEl = 0, noRetro = 0;
+const peopleInSignInner = tally(), peopleInSignAll = tally();
+const elMax = tally();
+const compat = (a, b) => (a === b) || (['Fire', 'Air'].includes(a) && ['Fire', 'Air'].includes(b)) || (['Earth', 'Water'].includes(a) && ['Earth', 'Water'].includes(b));
+for (const { chart } of charts) {
+  const cnt = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
+  const bySign = {};
+  for (const p of PLANETS) { cnt[elementOf(chart.planets[p].sign)]++; bySign[chart.planets[p].sign] = (bySign[chart.planets[p].sign] ?? 0) + 1; add(modes, modeOf(chart.planets[p].sign)); }
+  if (chart.rising) cnt[elementOf(chart.rising.sign)]++;
+  let miss = false;
+  for (const e of ELEMENTS) { if (cnt[e] === 0) { add(zeroEl, e); miss = true; } if (cnt[e] === 1) add(oneEl, e); maxEl = Math.max(maxEl, cnt[e]); }
+  if (miss) anyMissing++;
+  add(spread, ELEMENTS.filter((e) => cnt[e] > 0).length);
+  add(elMax, Math.max(...Object.values(cnt)));
+  add(phases, chart.moonPhase.phase);
+  if (chart.sect) add(sectT, chart.sect.isDay ? 'Day birth' : 'Night birth');
+  add(mStar, chart.stars.mercury.star); add(vStar, chart.stars.venus.star);
+  if (chart.stars.mercury.underBeams) mBeams++;
+  if (chart.stars.venus.underBeams) vBeams++;
+  const sun = chart.planets.sun.sign, moon = chart.planets.moon.sign;
+  if (sun === moon) sameSign++;
+  if (elementOf(sun) === elementOf(moon)) sameEl++;
+  if (compat(elementOf(sun), elementOf(moon))) compatEl++;
+  if (chart.rising) {
+    if (chart.rising.sign === sun) sunRisingSame++;
+    if (new Set([elementOf(sun), elementOf(moon), elementOf(chart.rising.sign)]).size === 3) threeEls++;
+  }
+  const big = Object.entries(bySign).filter(([, c]) => c >= 3);
+  if (big.length) { stelliumCharts++; for (const [s, c] of big) { add(stellSigns, s); biggestStellium = Math.max(biggestStellium, c); } }
+  const rc = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'].filter((p) => chart.planets[p].retrograde).length;
+  add(retroPer, rc); if (rc === 0) noRetro++;
+  for (const s of SIGNS) {
+    if (INNER.some((p) => chart.planets[p].sign === s) || chart.rising?.sign === s) add(peopleInSignInner, s);
+    if (PLANETS.some((p) => chart.planets[p].sign === s) || chart.rising?.sign === s) add(peopleInSignAll, s);
+  }
+}
+console.log(`PEOPLE MISSING AN ELEMENT (${PLANETS.length} planets${timed ? ' + rising when known' : ''}): ${anyMissing} of ${n}`);
+console.log(`  Zero placements in: ${zeroEl.size ? line(zeroEl, n) : 'nobody'}`);
+console.log(`  Exactly one placement in: ${oneEl.size ? line(oneEl, n) : 'nobody'}`);
+console.log(`  Number of elements each person uses: ${line(new Map([...spread].map(([k, v]) => [`${k} elements`, v])), n)}`);
+console.log(`  Most placements in a single element (per chart): ${line(new Map([...elMax].map(([k, v]) => [`${k}`, v])), n)}\n`);
+console.log(`MODALITY across ${PLANETS.length} planets (${placements} placements):\n  ${line(modes, placements)}\n`);
+console.log(`MOON PHASE AT BIRTH (${n} charts):\n  ${line(phases, n)}\n`);
+console.log(`DAY OR NIGHT BIRTH (${timed} timed charts):\n  ${timed ? line(sectT, timed) : 'none'}\n`);
+console.log(`MERCURY: ${line(mStar, n)}; within 15 degrees of the Sun: ${mBeams} of ${n}`);
+console.log(`VENUS:   ${line(vStar, n)}; within 15 degrees of the Sun: ${vBeams} of ${n}\n`);
+console.log(`SUN + MOON:\n  Same sign (born near a new moon): ${sameSign} of ${n}\n  Same element: ${sameEl} of ${n}\n  Compatible elements (Fire/Air or Earth/Water): ${compatEl} of ${n}\n`);
+if (timed) console.log(`SUN SIGN = RISING SIGN: ${sunRisingSame} of ${timed}; Sun, Moon and Rising in three different elements: ${threeEls} of ${timed}\n`);
+console.log(`STELLIUMS (3 or more of the ${PLANETS.length} planets in one sign):\n  ${stelliumCharts} of ${n} charts have one; biggest has ${biggestStellium} planets\n  Signs: ${stellSigns.size ? line(stellSigns, stelliumCharts) : 'none'}\n`);
+console.log(`RETROGRADES per person (Mercury to Saturn):\n  ${line(new Map([...retroPer].sort((a, b) => a[0] - b[0]).map(([k, v]) => [`${k} retrograde`, v])), n)}\n  No retrogrades at all: ${noRetro} of ${n}\n`);
+console.log('PER SIGN: how many people have an inner planet or rising there / any planet or rising there');
+for (const s of SIGNS) console.log(`  ${pad(s)} inner+rising ${String(peopleInSignInner.get(s) ?? 0).padStart(2)} of ${n} | all ${PLANETS.length} planets+rising ${String(peopleInSignAll.get(s) ?? 0).padStart(2)} of ${n}`);
+const everyone = SIGNS.filter((s) => (peopleInSignAll.get(s) ?? 0) === n);
+console.log(`\nSigns that EVERY person has something in: ${everyone.length ? everyone.join(', ') : 'none'}`);

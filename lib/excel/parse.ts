@@ -26,6 +26,39 @@ export function readWorkbook(file: ArrayBuffer): Record<string, unknown>[] {
   return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: true });
 }
 
+/** The columns the spreadsheet upload uses, in order. */
+export const HEADERS = ['Name', 'Contact', 'DOB', 'Time', 'Location', 'Paid Y/N'] as const;
+
+/**
+ * Turns text pasted from Excel or Google Sheets (tab separated) into the same shape readWorkbook returns.
+ * A header row is optional: without one, the columns are read in the standard order.
+ */
+export function readPasted(text: string): Record<string, unknown>[] {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
+  if (lines.length === 0) return [];
+  const split = (l: string) => l.split('\t').map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
+  const first = split(lines[0]);
+  const known = new Set(HEADERS.map((h) => h.toLowerCase()));
+  const hasHeader = first.some((c) => known.has(c.toLowerCase()));
+  const cols = hasHeader ? first : [...HEADERS];
+  const recs = (hasHeader ? lines.slice(1) : lines).map((l) => {
+    const cells = split(l);
+    const rec: Record<string, unknown> = {};
+    cols.forEach((c, i) => { rec[c] = cells[i] ?? ''; });
+    return rec;
+  });
+  // Pasting is a deliberate choice of rows. If nothing in the paste says paid or unpaid, count every row as paid.
+  const paidKey = (r: Record<string, unknown>) => Object.keys(r).find((k) => k.trim().toLowerCase() === 'paid y/n');
+  const anyPaidValue = recs.some((r) => {
+    const k = paidKey(r);
+    return k !== undefined && String(r[k]).trim() !== '';
+  });
+  if (!anyPaidValue) {
+    for (const r of recs) r[paidKey(r) ?? 'Paid Y/N'] = 'Y';
+  }
+  return recs;
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function validYmd(y: number, m: number, d: number): string | null {
