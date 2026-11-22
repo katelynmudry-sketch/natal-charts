@@ -18,3 +18,10 @@ export function moonPhase(moonLon: number, sunLon: number): MoonPhaseResult {
   const index = Math.floor(angle / 45) % 8;
   return { angle, index, phase: MOON_PHASES[index] };
 }
+
+/** Name shown to students. Rudhyar's "Gibbous" is the waxing gibbous and "Disseminating" is the waning gibbous. */
+export function moonPhaseLabel(phase: MoonPhase): string {
+  if (phase === 'Gibbous') return 'Waxing gibbous';
+  if (phase === 'Disseminating') return 'Waning gibbous';
+  return phase;
+}

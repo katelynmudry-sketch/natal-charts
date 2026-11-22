@@ -1,5 +1,5 @@
 import type { Chart } from '../lib/astro/chart';
-import { MOON_PHASES } from '../lib/astro/moonPhase';
+import { MOON_PHASES, moonPhaseLabel } from '../lib/astro/moonPhase';
 import type { PlanetId } from '../lib/astro/positions';
 import SignLabel from './SignLabel';
 import { MOON_CONTENT, SECT_CONTENT, byId, isTodo, planetInfo } from '../lib/content';
@@ -102,8 +102,11 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
         <div className="moon-row">
           <MoonIcon angle={moonPhase.angle} />
           <div>
-            <p className="big">{moonPhase.phase}</p>
-            <p className="muted">Phase {phaseIdx + 1} of 8</p>
+            <p className="big">{moonPhaseLabel(moonPhase.phase)}</p>
+            <p className="muted">
+              Phase {phaseIdx + 1} of 8
+              {moonPhaseLabel(moonPhase.phase) !== moonPhase.phase && <> · Rudhyar: {moonPhase.phase}</>}
+            </p>
           </div>
         </div>
         <Blurb list={MOON_CONTENT} id={moonPhase.phase} />
