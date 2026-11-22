@@ -89,6 +89,10 @@ export async function buildBatch(
     const row = rows[i];
     if (i > 0 && delayMs > 0) await sleep(delayMs);
     const base = { row, places: [] as Place[], placeIndex: 0, chart: null as Chart | null };
+    if (!row.location.trim()) {
+      items.push({ ...base, status: 'error', message: 'Location is missing. Search for a place or enter coordinates below.' });
+      continue;
+    }
     try {
       const places = await geocode(row.location);
       if (places.length === 0) {

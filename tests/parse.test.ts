@@ -99,8 +99,31 @@ describe('parseRows rows', () => {
     expect(r.errors).toHaveLength(0);
     expect(r.rows).toHaveLength(1);
   });
-  it('errors when a paid row has no name or no location', () => {
+  it('errors when a paid row has no name', () => {
     expect(one({ Name: '' }).errors).toHaveLength(1);
-    expect(one({ Location: '' }).errors).toHaveLength(1);
+  });
+});
+
+describe('messy real-world entries', () => {
+  it('treats any time containing "unknown" as unknown, notes included', () => {
+    expect(one({ Time: 'Time Unknown' }).rows[0].time).toBeNull();
+    expect(one({ Time: 'Time Unknown (thinks AM after 6)' }).rows[0].time).toBeNull();
+    expect(one({ Time: 'Time Unknown (evening)' }).rows[0].time).toBeNull();
+    expect(one({ Time: 'n/a' }).rows[0].time).toBeNull();
+  });
+  it('reads dates written with a month name', () => {
+    expect(one({ DOB: 'Sept 4/1996' }).rows[0].date).toBe('1996-09-04');
+    expect(one({ DOB: 'September 4, 1996' }).rows[0].date).toBe('1996-09-04');
+    expect(one({ DOB: '4 Sep 1996' }).rows[0].date).toBe('1996-09-04');
+    expect(one({ DOB: 'Sep. 4th 1996' }).rows[0].date).toBe('1996-09-04');
+    expect(one({ DOB: 'Sept 4/1996' }).rows[0].dateAmbiguous).toBe(false);
+  });
+  it('rejects a month name with an impossible day', () => {
+    expect(one({ DOB: 'Feb 31 1996' }).errors).toHaveLength(1);
+  });
+  it('keeps a paid row with no location so it can be fixed on the review screen', () => {
+    const r = one({ Location: '' });
+    expect(r.errors).toHaveLength(0);
+    expect(r.rows[0].location).toBe('');
   });
 });

@@ -59,6 +59,20 @@ function parseDate(v: unknown): { date: string; ambiguous: boolean } | null {
     const out = asMonthFirst ?? asDayFirst;
     return out ? { date: out, ambiguous: false } : null;
   }
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const monthNum = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1;
+  // "Sept 4/1996", "September 4, 1996", "Sep. 4th 1996"
+  m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*[,/\s]\s*(\d{4})$/.exec(s);
+  if (m && monthNum(m[1])) {
+    const out = validYmd(+m[3], monthNum(m[1]), +m[2]);
+    return out ? { date: out, ambiguous: false } : null;
+  }
+  // "4 Sep 1996", "4th September, 1996"
+  m = /^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(s);
+  if (m && monthNum(m[2])) {
+    const out = validYmd(+m[3], monthNum(m[2]), +m[1]);
+    return out ? { date: out, ambiguous: false } : null;
+  }
   return null;
 }
 
@@ -71,7 +85,8 @@ function parseTime(v: unknown): string | null | undefined {
     return `${pad(Math.floor(total / 60) % 24)}:${pad(total % 60)}`;
   }
   const s = String(v).trim().toLowerCase();
-  if (s === '' || s === 'unknown') return null;
+  // Any note that says unknown counts as unknown, e.g. "Time Unknown (evening)".
+  if (s === '' || s.includes('unknown') || s === 'n/a' || s === '?') return null;
   const m = /^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm)?$/.exec(s);
   if (!m) return undefined;
   let h = +m[1];
@@ -105,7 +120,6 @@ export function parseRows(raw: Record<string, unknown>[]): { rows: ParsedRow[]; 
     const fullName = text('name');
     const location = text('location');
     if (!fullName) return fail('Name is missing.');
-    if (!location) return fail('Location is missing.');
 
     const date = parseDate(cells['dob']);
     if (!date) return fail(`Could not read the date "${text('dob')}". Use YYYY-MM-DD.`);

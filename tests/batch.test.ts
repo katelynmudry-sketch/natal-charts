@@ -61,6 +61,16 @@ describe('buildBatch', () => {
   });
 });
 
+describe('blank location', () => {
+  it('becomes an error row to fix by hand, without calling the geocoder', async () => {
+    let called = false;
+    const { items } = await buildBatch([row({ location: '' })], async () => { called = true; return []; }, { delayMs: 0 });
+    expect(called).toBe(false);
+    expect(items[0].status).toBe('error');
+    expect(items[0].message).toMatch(/location is missing/i);
+  });
+});
+
 describe('computeChart', () => {
   it('recalculates from edited date, time and place', () => {
     const a = computeChart({ date: '1990-01-15', time: '14:15' }, toronto);
