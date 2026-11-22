@@ -41,7 +41,7 @@ export default function Sidebar({ chart }: { chart: Chart }) {
                     ? chart.moonSigns.map((sg, n) => <span key={sg}>{n > 0 && ' or '}<SignLabel sign={sg} /></span>)
                     : <><SignLabel sign={p.sign} /> <span className="deg">{fmt(p.degree)}</span></>}
                 </span>
-                {p.retrograde && <span className="tag">retrograde</span>}
+                {p.retrograde && <span className="tag" title="Retrograde" aria-label="Retrograde">Rx</span>}
               </div>
               <div className="blurb">{info.text}</div>
             </div>
