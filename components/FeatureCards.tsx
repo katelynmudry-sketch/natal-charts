@@ -1,6 +1,7 @@
 import type { Chart } from '../lib/astro/chart';
 import { MOON_PHASES } from '../lib/astro/moonPhase';
 import type { PlanetId } from '../lib/astro/positions';
+import SignLabel from './SignLabel';
 import { MOON_CONTENT, SECT_CONTENT, byId, isTodo, planetInfo } from '../lib/content';
 
 export interface HerbalAlly {
@@ -70,7 +71,7 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
         <section className="card">
           <h3>Ascendant ruler</h3>
           <p className="big" style={{ color: planetInfo(chartRuler.planet).color }}>{planetInfo(chartRuler.planet).title}</p>
-          <p>In {chartRuler.sign}, house {chartRuler.house}.</p>
+          <p>In <SignLabel sign={chartRuler.sign} />, house {chartRuler.house}.</p>
           <Blurb list={SECT_CONTENT} id="chart-ruler" />
         </section>
       )}
@@ -78,7 +79,7 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
       <section className="card">
         <h3>Most dignified planet</h3>
         <p className="big" style={{ color: planetInfo(dignified.planet).color }}>{planetInfo(dignified.planet).title}</p>
-        <p>In {dignified.sign}{dignified.house ? `, house ${dignified.house}` : ''}.</p>
+        <p>In <SignLabel sign={dignified.sign} />{dignified.house ? `, house ${dignified.house}` : ''}.</p>
         {dignified.alsoTied.length > 0 && (
           <p className="muted">Tied with {dignified.alsoTied.map((id) => planetInfo(id).title).join(', ')}.</p>
         )}
@@ -122,7 +123,7 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
           <h3>Birth time unknown</h3>
           <p>
             Your chart is calculated for noon, so it shows planet signs only.
-            {chart.moonSigns.length > 1 && <> Your Moon changed signs that day, so it could be in {chart.moonSigns.join(' or ')}.</>}
+            {chart.moonSigns.length > 1 && <> Your Moon changed signs that day, so it could be in {chart.moonSigns.map((s, n) => <span key={s}>{n > 0 && ' or '}<SignLabel sign={s} /></span>)}.</>}
           </p>
           <p className="muted">Know your birth time later? Ask us to update your chart.</p>
         </section>

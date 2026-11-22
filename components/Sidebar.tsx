@@ -1,6 +1,7 @@
 import type { Chart } from '../lib/astro/chart';
 import { ALL_PLANETS } from '../lib/astro/positions';
 import { planetInfo } from '../lib/content';
+import SignLabel from './SignLabel';
 
 const fmt = (deg: number) => {
   let d = Math.floor(deg);
@@ -19,8 +20,8 @@ export default function Sidebar({ chart }: { chart: Chart }) {
           <div className="glyph" style={{ background: '#d4a843' }}>↑</div>
           <div>
             <div className="planet-name" style={{ color: '#d4a843' }}>Rising</div>
-            <div>{chart.rising.sign} {fmt(chart.rising.degree)}</div>
-            {chart.midheaven && <div className="muted">Midheaven: {chart.midheaven.sign} {fmt(chart.midheaven.degree)}</div>}
+            <div><SignLabel sign={chart.rising.sign} /> {fmt(chart.rising.degree)}</div>
+            {chart.midheaven && <div className="muted">Midheaven: <SignLabel sign={chart.midheaven.sign} /> {fmt(chart.midheaven.degree)}</div>}
           </div>
         </div>
       )}
@@ -37,7 +38,9 @@ export default function Sidebar({ chart }: { chart: Chart }) {
                 {info.title}{p.retrograde && <span className="tag">retrograde</span>}
               </div>
               <div>
-                {moonSplit ? chart.moonSigns.join(' or ') : <>{p.sign} {fmt(p.degree)}</>}
+                {moonSplit
+                  ? chart.moonSigns.map((s, n) => <span key={s}>{n > 0 && ' or '}<SignLabel sign={s} /></span>)
+                  : <><SignLabel sign={p.sign} /> {fmt(p.degree)}</>}
                 {p.house && <span className="muted"> · house {p.house}</span>}
               </div>
               {info.rules.length > 0 && <div className="muted italic">Rules: {info.rules.join(', ')}</div>}

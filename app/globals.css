@@ -159,3 +159,11 @@ summary { cursor: pointer; margin-bottom: 8px; }
   .print-chart { break-after: page; page-break-after: always; }
   .print-chart:last-child { break-after: auto; page-break-after: auto; }
 }
+
+/* Zodiac symbols: force the plain symbol, not the colour emoji picture */
+.zsym {
+  font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', 'Apple Symbols', 'DejaVu Sans', sans-serif;
+  font-variant-emoji: text;
+  /* No colour of its own: it matches the sign name beside it. */
+  font-weight: 400;
+}

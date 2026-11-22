@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { Chart } from '../lib/astro/chart';
 import { ALL_PLANETS, MODERN_PLANETS, type PlanetId } from '../lib/astro/positions';
 import { findAspects } from '../lib/astro/aspects';
-import { SIGNS, signIndex } from '../lib/astro/util';
+import { SIGNS, SIGN_SYMBOLS, signIndex } from '../lib/astro/util';
 import { HOUSE_CONTENT, PLANET_CONTENT, SIGN_CONTENT, planetInfo } from '../lib/content';
 
 const CX = 400;
@@ -88,13 +88,16 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
                 x2={CX + Math.cos(a) * 265} y2={CY + Math.sin(a) * 265}
                 stroke={c} strokeWidth={i === 0 && known ? 3 : 1} strokeOpacity={i === 0 && known ? 0.8 : 0.3}
               />
-              <text x={CX + Math.cos(mid) * 230} y={CY + Math.sin(mid) * 230 - 10} textAnchor="middle" dominantBaseline="middle"
-                fill="var(--ink)" fontSize="15" fontWeight="700" style={{ textTransform: 'uppercase', letterSpacing: '1px' }}>{sign}</text>
-              <text x={CX + Math.cos(mid) * 230} y={CY + Math.sin(mid) * 230 + 11} textAnchor="middle" dominantBaseline="middle"
-                fill="var(--gold)" fontSize="11" fontWeight="500" style={{ fontStyle: 'italic', opacity: 0.9 }}>{keyword}</text>
+              {/* Symbol over name over keyword, all in one colour. Kept narrow so it stays inside the band. */}
+              <text x={CX + Math.cos(mid) * 228} y={CY + Math.sin(mid) * 228 - 17} textAnchor="middle" dominantBaseline="middle"
+                fill="var(--ink)" fontSize="17" className="zsym">{SIGN_SYMBOLS[sign]}</text>
+              <text x={CX + Math.cos(mid) * 228} y={CY + Math.sin(mid) * 228} textAnchor="middle" dominantBaseline="middle"
+                fill="var(--ink)" fontSize={sign.length > 8 ? 11 : 12.5} fontWeight="700" style={{ textTransform: 'uppercase', letterSpacing: '0.5px' }}>{sign}</text>
+              <text x={CX + Math.cos(mid) * 228} y={CY + Math.sin(mid) * 228 + 14} textAnchor="middle" dominantBaseline="middle"
+                fill="var(--gold)" fontSize="10" fontWeight="500" style={{ fontStyle: 'italic', opacity: 0.9 }}>{keyword}</text>
               {known && (
-                <text x={CX + Math.cos(mid) * 192} y={CY + Math.sin(mid) * 192} textAnchor="middle" dominantBaseline="middle"
-                  fill="var(--gold)" fontSize="17" fontWeight="700" opacity="0.9">{i + 1}</text>
+                <text x={CX + Math.cos(mid) * 184} y={CY + Math.sin(mid) * 184} textAnchor="middle" dominantBaseline="middle"
+                  fill="var(--gold)" fontSize="13" fontWeight="700" opacity="0.9">{i + 1}</text>
               )}
             </g>
           );

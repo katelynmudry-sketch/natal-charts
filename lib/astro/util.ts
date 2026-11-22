@@ -31,3 +31,12 @@ export function signOf(lon: number): Sign {
 export function degreeInSign(lon: number): number {
   return norm360(lon) % 30;
 }
+
+/**
+ * Zodiac symbols. Each ends with U+FE0E, which asks the browser for the plain symbol
+ * instead of the colour emoji picture.
+ */
+export const SIGN_SYMBOLS: Record<Sign, string> = {
+  Aries: '♈︎', Taurus: '♉︎', Gemini: '♊︎', Cancer: '♋︎', Leo: '♌︎', Virgo: '♍︎',
+  Libra: '♎︎', Scorpio: '♏︎', Sagittarius: '♐︎', Capricorn: '♑︎', Aquarius: '♒︎', Pisces: '♓︎',
+};
