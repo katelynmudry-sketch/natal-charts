@@ -19,7 +19,8 @@ import type { PrivateRecord } from '../../../lib/records';
 
 function PrintView() {
   const params = useSearchParams();
-  const mode = params.get('mode') === 'sheet' ? 'sheet' : 'charts';
+  const asked = params.get('mode');
+  const mode = asked === 'sheet' || asked === 'wheels' ? asked : 'charts';
   const only = params.get('only');
   const [records, setRecords] = useState<PrivateRecord[] | null>(null);
   const [signedOut, setSignedOut] = useState(false);
@@ -42,7 +43,7 @@ function PrintView() {
 
   // Charts are recalculated here, in the browser, from the private records.
   const charts = useMemo(
-    () => (mode === 'charts' && records ? records.map((r) => computeChart({ date: r.date, time: r.time }, { latitude: r.latitude, longitude: r.longitude, timezone: r.zone })) : []),
+    () => (mode !== 'sheet' && records ? records.map((r) => computeChart({ date: r.date, time: r.time }, { latitude: r.latitude, longitude: r.longitude, timezone: r.zone })) : []),
     [mode, records],
   );
 
@@ -56,8 +57,19 @@ function PrintView() {
       <div className="actions no-print">
         <Link className="btn" href="/admin">Back to admin</Link>
         <button type="button" className="btn primary" onClick={() => window.print()}>Print</button>
-        <span className="muted">{mode === 'charts' ? 'One chart per page' : 'Class sheet'} · {records.length} people</span>
+        <span className="muted">{mode === 'sheet' ? 'Class sheet' : mode === 'wheels' ? 'Charts only, one page each' : 'Full charts'} · {records.length} people</span>
       </div>
+
+      {mode === 'wheels' &&
+        records.map((r, i) => (
+          <section className="print-wheel" key={r.slug}>
+            <header className="header">
+              <h1>{displayName(r.fullName)}</h1>
+              <BirthDetails birth={r} />
+            </header>
+            <ChartLayout chart={charts[i]} printAspects />
+          </section>
+        ))}
 
       {mode === 'charts' &&
         records.map((r, i) => {

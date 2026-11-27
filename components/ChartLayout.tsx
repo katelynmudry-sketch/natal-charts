@@ -18,8 +18,10 @@ function pointAt(totalDegrees: number, radius: number) {
   return { x: CX + Math.cos(a) * radius, y: CY + Math.sin(a) * radius };
 }
 
-export default function ChartLayout({ chart }: { chart: Chart }) {
-  const [showAspects, setShowAspects] = useState(false);
+/** printAspects: the chart-only printout, with aspects always drawn and listed by name. */
+export default function ChartLayout({ chart, printAspects = false }: { chart: Chart; printAspects?: boolean }) {
+  const [toggled, setShowAspects] = useState(false);
+  const showAspects = printAspects || toggled;
   const known = chart.timeKnown;
   const ascIdx = chart.rising ? signIndex(chart.rising.lon) : 0;
 
@@ -214,11 +216,25 @@ export default function ChartLayout({ chart }: { chart: Chart }) {
         })}
       </svg>
 
-      <button type="button" className="toggle no-print" onClick={() => setShowAspects((s) => !s)} aria-pressed={showAspects}>
-        {showAspects ? 'Hide aspects' : 'Show aspects'}
-      </button>
+      {!printAspects && (
+        <button type="button" className="toggle no-print" onClick={() => setShowAspects((s) => !s)} aria-pressed={showAspects}>
+          {showAspects ? 'Hide aspects' : 'Show aspects'}
+        </button>
+      )}
 
-      {showAspects && (
+      {printAspects && (
+        <ul className="aspect-table">
+          {aspects.length === 0 && <li>No aspects within orb.</li>}
+          {aspects.map((a, i) => (
+            <li key={i}>
+              <span className="zsym">{planetInfo(a.planet1).symbol}</span> {planetInfo(a.planet1).title} {a.type.toLowerCase()}{' '}
+              <span className="zsym">{planetInfo(a.planet2).symbol}</span> {planetInfo(a.planet2).title}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {showAspects && !printAspects && (
         <div className="aspect-list">
           {aspects.length === 0 && <p className="muted">No aspects within orb.</p>}
           {aspects.map((a, i) => (

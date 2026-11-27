@@ -289,3 +289,35 @@ summary { cursor: pointer; margin-bottom: 8px; }
   .birth-line span + span::before { margin: 0 8px; }
 }
 @media print { .chart-svg { max-width: 505px; } }
+
+/* Chart-only view: the wheel with its aspects, one person per page. */
+.print-wheel { display: flex; flex-direction: column; gap: 12px; }
+.aspect-table { list-style: none; columns: 3; column-gap: 24px; width: 100%; max-width: 720px; font-size: 14px; }
+.aspect-table li { break-inside: avoid; padding: 1px 0; white-space: nowrap; }
+@media print {
+  .print-wheel { break-after: page; page-break-after: always; break-inside: avoid; gap: 8px; }
+  .print-wheel:last-child { break-after: auto; page-break-after: auto; }
+  .print-wheel .chart-svg { max-width: 100%; max-height: 6.4in; }
+  .print-wheel .chart-svg line[stroke="var(--gold)"][stroke-width="1.5"] { opacity: 1; }
+  .aspect-table { font-size: 11.5px; line-height: 1.35; }
+}
+
+/* Print: page 1 keeps the QR code. The cards sit in three even columns, so a wide card can't start an extra row. */
+@media print {
+  .print-chart .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+  .print-chart .cards > .card { width: auto; max-width: none; padding: 8px 12px; font-size: 13px; }
+  .print-chart .cards > .card.wide { grid-column: 1 / -1; }
+  .print-chart .card h3 { font-size: 14px; }
+  .print-chart .card .big { font-size: 17px; }
+  .print-chart .card ul { gap: 2px; margin-top: 2px; }
+  .print-chart .moon-row svg { width: 46px; height: 46px; }
+}
+/* Print: page 2 fits both lunar nodes with their text. */
+@media print {
+  .print-page-two .sidebar.full { gap: 3px; padding: 10px 12px; }
+  .print-page-two .sidebar.full .planet-row { padding-top: 2px; padding-bottom: 2px; }
+  .print-page-two .sidebar.full .blurb { font-size: 11px; line-height: 1.2; margin-top: 0; }
+  .print-page-two .sidebar.full .planet-row p:not(.blurb) { font-size: 12px; margin: 0; }
+}
+/* Charts with no birth time carry an extra note card, so their wheel prints a little smaller. */
+@media print { .print-chart:has(.card.wide) .chart-svg { max-width: 445px; } }
