@@ -1,4 +1,4 @@
 [
-  { "id": "north-node", "title": "North Node", "symbol": "☊︎", "color": "#b8a878", "text": "TODO: Katelyn to write", "source": "TODO" },
-  { "id": "south-node", "title": "South Node", "symbol": "☋︎", "color": "#b8a878", "text": "TODO: Katelyn to write", "source": "TODO" }
+  { "id": "north-node", "title": "North Node", "symbol": "☊︎", "color": "#b8a878", "text": "Karmic future. Your growth edge: unfamiliar, and worth reaching for. Magnifies nearby planets.", "source": "" },
+  { "id": "south-node", "title": "South Node", "symbol": "☋︎", "color": "#b8a878", "text": "Karmic past. Your default: familiar, skilled, and easy to get stuck in. Minimizes nearby planets.", "source": "" }
 ]
