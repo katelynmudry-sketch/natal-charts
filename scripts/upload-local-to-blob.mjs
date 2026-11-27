@@ -17,7 +17,9 @@ if (!login.ok) throw new Error(`Login failed (${login.status}). Is ADMIN_PASSWOR
 const cookie = login.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 
 const read = async (kind, f) => JSON.parse(await readFile(join('.local-data', kind, f), 'utf8'));
-const files = (await readdir(join('.local-data', 'private'))).filter((f) => f.endsWith('.json'));
+// Optional: ONLY=slug1,slug2 uploads just those local charts instead of all of them.
+const only = process.env.ONLY ? process.env.ONLY.split(',').map((s) => `${s.trim()}.json`) : null;
+const files = (await readdir(join('.local-data', 'private'))).filter((f) => f.endsWith('.json') && (!only || only.includes(f)));
 const records = [];
 for (const f of files) {
   const { slug, initials, createdAt, updatedAt, paid, ...record } = await read('private', f);
