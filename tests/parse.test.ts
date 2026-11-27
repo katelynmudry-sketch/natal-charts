@@ -171,3 +171,39 @@ describe('readPasted without a paid column', () => {
     expect(rows).toHaveLength(1);
   });
 });
+
+describe('readPasted with comma separated (CSV) text', () => {
+  const expected = { fullName: 'Jane Doe', contact: 'j@x.com', date: '1990-04-12', time: '14:15', location: 'Portland, OR' };
+  const read = (text: string) => parseRows(readPasted(text)).rows;
+
+  it('reads a CSV with a header row and a quoted location', () => {
+    const rows = read('Name,Contact,DOB,Time,Location,Paid Y/N\nJane Doe,j@x.com,1990-04-12,2:15 PM,"Portland, OR",Y');
+    expect(rows).toEqual([expect.objectContaining(expected)]);
+  });
+  it('reads CSV rows without a header row', () => {
+    expect(read('Jane Doe,j@x.com,1990-04-12,2:15 PM,"Portland, OR",Y')).toEqual([expect.objectContaining(expected)]);
+  });
+  it('keeps commas inside an unquoted location', () => {
+    expect(read('Name,Contact,DOB,Time,Location,Paid Y/N\nJane Doe,j@x.com,1990-04-12,2:15 PM,Portland, OR,Y')).toEqual([
+      expect.objectContaining(expected),
+    ]);
+  });
+  it('counts rows as paid when there is no paid column, even with an unquoted location', () => {
+    expect(read('Name,Contact,DOB,Time,Location\nJane Doe,j@x.com,1990-04-12,2:15 PM,Portland, OR')).toEqual([
+      expect.objectContaining(expected),
+    ]);
+    expect(read('Jane Doe,j@x.com,1990-04-12,2:15 PM,Portland, OR')).toEqual([expect.objectContaining(expected)]);
+  });
+  it('reads comma rows typed under the inserted tab headers', () => {
+    expect(read('Name\tContact\tDOB\tTime\tLocation\tPaid Y/N\nJane Doe,j@x.com,1990-04-12,2:15 PM,"Portland, OR",Y')).toEqual([
+      expect.objectContaining(expected),
+    ]);
+  });
+  it('still skips unpaid CSV rows', () => {
+    expect(read('Jane Doe,j@x.com,1990-04-12,2:15 PM,"Portland, OR",N')).toEqual([]);
+  });
+  it('reads a quoted date with a comma and doubled quotes', () => {
+    const rows = read('"Jane ""JJ"" Doe",j@x.com,"April 12, 1990",2:15 PM,"Portland, OR",Y');
+    expect(rows[0]).toMatchObject({ fullName: 'Jane "JJ" Doe', date: '1990-04-12' });
+  });
+});

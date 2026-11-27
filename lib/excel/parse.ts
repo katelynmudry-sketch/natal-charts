@@ -30,19 +30,21 @@ export function readWorkbook(file: ArrayBuffer): Record<string, unknown>[] {
 export const HEADERS = ['Name', 'Contact', 'DOB', 'Time', 'Location', 'Paid Y/N'] as const;
 
 /**
- * Turns text pasted from Excel or Google Sheets (tab separated) into the same shape readWorkbook returns.
+ * Turns pasted text into the same shape readWorkbook returns. Excel and Google Sheets copy tab separated
+ * text; rows copied out of a CSV file are comma separated.
  * A header row is optional: without one, the columns are read in the standard order.
  */
 export function readPasted(text: string): Record<string, unknown>[] {
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
   if (lines.length === 0) return [];
-  const split = (l: string) => l.split('\t').map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
+  const split = (l: string) =>
+    l.includes('\t') ? l.split('\t').map((c) => c.trim().replace(/^"(.*)"$/, '$1')) : splitCsvLine(l);
   const first = split(lines[0]);
   const known = new Set(HEADERS.map((h) => h.toLowerCase()));
   const hasHeader = first.some((c) => known.has(c.toLowerCase()));
   const cols = hasHeader ? first : [...HEADERS];
   const recs = (hasHeader ? lines.slice(1) : lines).map((l) => {
-    const cells = split(l);
+    const cells = l.includes('\t') ? split(l) : fitColumns(split(l), cols);
     const rec: Record<string, unknown> = {};
     cols.forEach((c, i) => { rec[c] = cells[i] ?? ''; });
     return rec;
@@ -57,6 +59,28 @@ export function readPasted(text: string): Record<string, unknown>[] {
     for (const r of recs) r[paidKey(r) ?? 'Paid Y/N'] = 'Y';
   }
   return recs;
+}
+
+/** Splits one CSV line. Commas inside quotes stay in the cell, and "" inside quotes is a quote mark. */
+function splitCsvLine(line: string): string[] {
+  const cells = [...line.matchAll(/(?:^|,)(\s*"(?:[^"]|"")*"\s*(?=,|$)|[^,]*)/g)];
+  return cells.map((m) => {
+    const c = m[1].trim();
+    return /^".*"$/.test(c) ? c.slice(1, -1).replace(/""/g, '"').trim() : c;
+  });
+}
+
+/** Rejoins a location typed without quotes (Portland, OR), which splits into extra cells. */
+function fitColumns(cells: string[], cols: string[]): string[] {
+  const names = cols.map((c) => c.toLowerCase());
+  const at = names.indexOf('location');
+  if (at < 0) return cells;
+  // A last cell that isn't a yes or no means this row has no paid value.
+  const noPaid = names[names.length - 1] === 'paid y/n' && !/^(y|yes|n|no|)$/i.test(cells[cells.length - 1]);
+  const extra = cells.length - (noPaid ? cols.length - 1 : cols.length);
+  if (extra < 0) return cells;
+  const joined = [...cells.slice(0, at), cells.slice(at, at + extra + 1).join(', '), ...cells.slice(at + extra + 1)];
+  return noPaid ? [...joined, ''] : joined;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

@@ -53,7 +53,7 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
       setSkipped(notes);
       if (rows.length === 0) {
         setItems([]);
-        setMessage('No paid rows found. Check the Paid Y/N column.');
+        setMessage(errors.length || notes.length ? 'No charts could be made from these rows. See the notes below.' : 'No paid rows found. Check the Paid Y/N column.');
         return;
       }
       setBusy(`Looking up places for ${rows.length} people (about ${Math.ceil(rows.length / 4)} seconds)…`);
@@ -157,7 +157,7 @@ export default function UploadReview({ onSaved, existing }: { onSaved: () => voi
         </label>
       </div>
       <label>
-        Or paste rows from Excel or Google Sheets
+        Or paste rows from Excel, Google Sheets or a CSV file
         <textarea
           rows={6}
           value={pasted}
