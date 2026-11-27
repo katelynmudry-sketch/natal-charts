@@ -1,4 +1,6 @@
-import { anyMatchesHint, rankPlaces, spellingVariants, splitLocation, type GeocodeResult } from './query';
+import {
+  anyMatchesHint, rankPlaces, spacedName, spellingVariants, splitLocation, splitTrailingRegion, type GeocodeResult,
+} from './query';
 
 export interface Place {
   label: string;
@@ -20,6 +22,18 @@ async function fetchResults(name: string): Promise<GeocodeResult[]> {
   return data.results ?? [];
 }
 
+/** Searches a name, adding the spaced spelling of joined names ("LaCrosse" is listed as "La Crosse"). */
+async function fetchWithSpacing(name: string): Promise<GeocodeResult[]> {
+  const results = await fetchResults(name);
+  const spaced = spacedName(name);
+  if (!spaced) return results;
+  const squash = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+  // Only matches that differ by the space alone, so "Lancaster" can't pull in something unrelated.
+  const extra = (await fetchResults(spaced)).filter((r) => squash(r.name) === squash(name));
+  const seen = new Set(extra.map((r) => `${r.latitude},${r.longitude}`));
+  return [...extra, ...results.filter((r) => !seen.has(`${r.latitude},${r.longitude}`))];
+}
+
 /**
  * Looks up a birthplace with the free Open-Meteo geocoding API.
  * Only the place text is sent. It never sees the birth date, time or name.
@@ -28,10 +42,16 @@ async function fetchResults(name: string): Promise<GeocodeResult[]> {
  * ("Winnepeg" finds Winnipeg) and the result is marked as corrected so it gets a second look.
  */
 export async function searchPlaces(text: string): Promise<Place[]> {
-  const { name, hints } = splitLocation(text);
+  let { name, hints } = splitLocation(text);
   if (!name) return [];
 
-  let results = await fetchResults(name);
+  let results = await fetchWithSpacing(name);
+  const trailing = results.length === 0 ? splitTrailingRegion(name) : null;
+  if (trailing) {
+    name = trailing.name;
+    hints = [trailing.region, ...hints];
+    results = await fetchWithSpacing(name);
+  }
   let corrected: string | undefined;
   if (results.length === 0) {
     // Prefer a spelling whose result also fits the province or country that was typed

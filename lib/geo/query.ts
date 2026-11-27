@@ -39,6 +39,25 @@ export function splitLocation(text: string): { name: string; hints: string[] } {
   return { name, hints };
 }
 
+const REGIONS = new Set(Object.values(ABBREVIATIONS));
+
+/** Splits off a state, province or country typed in full with no comma: "La Crosse Wisconsin". */
+export function splitTrailingRegion(name: string): { name: string; region: string } | null {
+  const tokens = name.split(/\s+/);
+  // Start at 1 so a place name is always left over; the longest ending wins ("West Virginia", not "Virginia").
+  for (let i = 1; i < tokens.length; i++) {
+    const region = clean(tokens.slice(i).join(' '));
+    if (REGIONS.has(region)) return { name: tokens.slice(0, i).join(' '), region };
+  }
+  return null;
+}
+
+/** "LaCrosse" -> "La Crosse". Null when the name doesn't start with a joined "La" or "Le". */
+export function spacedName(name: string): string | null {
+  const m = /^(la|le)(\p{L}{3,}.*)$/iu.exec(name);
+  return m ? `${m[1]} ${m[2]}` : null;
+}
+
 const VOWELS = 'aeiouy';
 
 /**
