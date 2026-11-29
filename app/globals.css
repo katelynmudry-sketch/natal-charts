@@ -290,16 +290,27 @@ summary { cursor: pointer; margin-bottom: 8px; }
 }
 @media print { .chart-svg { max-width: 505px; } }
 
-/* Chart-only view: the wheel with its aspects, one person per page. */
+/* Chart-only view: the wheel with its aspects, one person per landscape page. */
 .print-wheel { display: flex; flex-direction: column; gap: 12px; }
-.aspect-table { list-style: none; columns: 3; column-gap: 24px; width: 100%; max-width: 720px; font-size: 14px; }
-.aspect-table li { break-inside: avoid; padding: 1px 0; white-space: nowrap; }
+.wheel-logos { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.wheel-logos img { height: 80px; width: auto; display: block; }
 @media print {
-  .print-wheel { break-after: page; page-break-after: always; break-inside: avoid; gap: 8px; }
+  .print-wheel { position: relative; padding: 0.4in; break-after: page; page-break-after: always; break-inside: avoid; gap: 4px; }
   .print-wheel:last-child { break-after: auto; page-break-after: auto; }
-  .print-wheel .chart-svg { max-width: 100%; max-height: 6.4in; }
+  /* The two empty top corners hold the person's details (left) and the logos (right), so the wheel gets the whole page height. */
+  .print-wheel .header { position: absolute; top: 0.4in; left: 0.4in; right: 0.4in; display: flex; justify-content: space-between; align-items: flex-start; }
+  .print-wheel .wheel-who { max-width: 1.75in; text-align: left; }
+  .print-wheel .header h1 { font-size: 20px; line-height: 1.15; margin: 0 0 3px; }
+  .print-wheel .birth { align-items: flex-start; }
+  .print-wheel .birth-line { flex-direction: column; justify-content: flex-start; gap: 0; line-height: 1.25; }
+  .wheel-logos { gap: 0.15in; }
+  .wheel-logos img { height: 0.95in; }
+  .print-wheel .birth-line span + span::before { content: none; }
+  .print-wheel .chart-svg { width: 100%; max-width: 100%; height: 7.55in; }
+  /* Unknown birth time adds a note under the wheel, so leave it room. */
+  .print-wheel .chart-wrap:has(> p) .chart-svg { height: 7.2in; }
+  .print-wheel .chart-wrap { gap: 4px; }
   .print-wheel .chart-svg line[stroke="var(--gold)"][stroke-width="1.5"] { opacity: 1; }
-  .aspect-table { font-size: 11.5px; line-height: 1.35; }
 }
 
 /* Print: page 1 keeps the QR code. The cards sit in three even columns, so a wide card can't start an extra row. */

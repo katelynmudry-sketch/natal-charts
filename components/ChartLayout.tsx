@@ -18,10 +18,19 @@ function pointAt(totalDegrees: number, radius: number) {
   return { x: CX + Math.cos(a) * radius, y: CY + Math.sin(a) * radius };
 }
 
-/** printAspects: the chart-only printout, with aspects always drawn and listed by name. */
-export default function ChartLayout({ chart, printAspects = false }: { chart: Chart; printAspects?: boolean }) {
+/** Splits a phrase longer than 17 characters at the space nearest its middle. */
+function twoLines(phrase: string): string[] {
+  if (phrase.length <= 17) return [phrase];
+  const spaces = [...phrase.matchAll(/ /g)].map((m) => m.index);
+  if (spaces.length === 0) return [phrase];
+  const at = spaces.reduce((best, s) => (Math.abs(s - phrase.length / 2) < Math.abs(best - phrase.length / 2) ? s : best));
+  return [phrase.slice(0, at), phrase.slice(at + 1)];
+}
+
+/** wheelOnly: the chart-only printout. Aspect lines always drawn, nothing under the wheel, empty margin trimmed. */
+export default function ChartLayout({ chart, wheelOnly = false }: { chart: Chart; wheelOnly?: boolean }) {
   const [toggled, setShowAspects] = useState(false);
-  const showAspects = printAspects || toggled;
+  const showAspects = wheelOnly || toggled;
   const known = chart.timeKnown;
   const ascIdx = chart.rising ? signIndex(chart.rising.lon) : 0;
 
@@ -84,7 +93,7 @@ export default function ChartLayout({ chart, printAspects = false }: { chart: Ch
 
   return (
     <div className="chart-wrap">
-      <svg viewBox="-95 -5 990 820" role="img" aria-label="Natal chart wheel" className="chart-svg">
+      <svg viewBox={wheelOnly ? '-55 48 910 708' : '-95 -5 990 820'} role="img" aria-label="Natal chart wheel" className="chart-svg">
         <circle cx={CX} cy={CY} r="265" fill="var(--wheel-outer)" stroke="var(--gold-line)" strokeWidth="2" />
 
         {Array.from({ length: 12 }).map((_, i) => {
@@ -203,7 +212,9 @@ export default function ChartLayout({ chart, printAspects = false }: { chart: Ch
           const R = anchor === 'middle' ? 315 : 292;
           const x = CX + Math.cos(a) * R;
           const y = CY + Math.sin(a) * R;
-          const words = HOUSE_CONTENT[i].text.split(', ');
+          const phrases = HOUSE_CONTENT[i].text.split(', ');
+          // On the printout, long side labels break over two lines so the wheel can be larger.
+          const words = wheelOnly && anchor !== 'middle' ? phrases.flatMap(twoLines) : phrases;
           // Same brown/gold as the house numbers inside the wheel.
           return (
             <g key={`sig-${i}`}>
@@ -216,25 +227,13 @@ export default function ChartLayout({ chart, printAspects = false }: { chart: Ch
         })}
       </svg>
 
-      {!printAspects && (
+      {!wheelOnly && (
         <button type="button" className="toggle no-print" onClick={() => setShowAspects((s) => !s)} aria-pressed={showAspects}>
           {showAspects ? 'Hide aspects' : 'Show aspects'}
         </button>
       )}
 
-      {printAspects && (
-        <ul className="aspect-table">
-          {aspects.length === 0 && <li>No aspects within orb.</li>}
-          {aspects.map((a, i) => (
-            <li key={i}>
-              <span className="zsym">{planetInfo(a.planet1).symbol}</span> {planetInfo(a.planet1).title} {a.type.toLowerCase()}{' '}
-              <span className="zsym">{planetInfo(a.planet2).symbol}</span> {planetInfo(a.planet2).title}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {showAspects && !printAspects && (
+      {showAspects && !wheelOnly && (
         <div className="aspect-list">
           {aspects.length === 0 && <p className="muted">No aspects within orb.</p>}
           {aspects.map((a, i) => (

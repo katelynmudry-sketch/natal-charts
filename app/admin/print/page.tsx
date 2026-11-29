@@ -12,7 +12,7 @@ import SiteLinks from '../../../components/SiteLinks';
 import Sidebar from '../../../components/Sidebar';
 import ZodiacSheet from '../../../components/ZodiacSheet';
 import { computeChart } from '../../../lib/batch';
-import { EVENTS } from '../../../lib/event';
+import { EVENTS, SITE_LINKS } from '../../../lib/event';
 import { displayName } from '../../../lib/names';
 import { printTitle } from '../../../lib/printTitle';
 import type { PrivateRecord } from '../../../lib/records';
@@ -60,14 +60,25 @@ function PrintView() {
         <span className="muted">{mode === 'sheet' ? 'Class sheet' : mode === 'wheels' ? 'Charts only, one page each' : 'Full charts'} · {records.length} people</span>
       </div>
 
+      {/* Only this view turns the paper sideways; the other printouts stay upright. */}
+      {/* No paper margin here: the breathing room is padding in globals.css, so it survives "Margins: None" in the print dialog. */}
+      {mode === 'wheels' && <style>{'@media print { @page { size: letter landscape; margin: 0; } }'}</style>}
+
       {mode === 'wheels' &&
         records.map((r, i) => (
           <section className="print-wheel" key={r.slug}>
             <header className="header">
-              <h1>{displayName(r.fullName)}</h1>
-              <BirthDetails birth={r} />
+              <div className="wheel-who">
+                <h1>{displayName(r.fullName)}</h1>
+                <BirthDetails birth={r} />
+              </div>
+              <div className="wheel-logos">
+                {SITE_LINKS.map((l) => (
+                  <img key={l.url} src={l.logo} alt={`${l.name} logo`} />
+                ))}
+              </div>
             </header>
-            <ChartLayout chart={charts[i]} printAspects />
+            <ChartLayout chart={charts[i]} wheelOnly />
           </section>
         ))}
 
