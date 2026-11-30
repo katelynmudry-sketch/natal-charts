@@ -4,6 +4,7 @@ import type { PlanetId } from '../lib/astro/positions';
 import SignLabel from './SignLabel';
 import { ELEMENTS, elementBalance } from '../lib/astro/elements';
 import { ELEMENT_CONTENT, MOON_CONTENT, SECT_CONTENT, byId, isTodo, planetInfo } from '../lib/content';
+import { horizonEvent } from '../lib/astro/sect';
 
 export interface HerbalAlly {
   text: string;
@@ -56,7 +57,13 @@ export default function FeatureCards({ chart, ally }: { chart: Chart; ally: Herb
         {sect ? (
           <>
             <p className="big">{sect.isDay ? 'Day chart' : 'Night chart'}</p>
-            {sect.nearHorizon && <p className="muted">You were born right around {sect.isDay ? 'sunset' : 'sunrise'}.</p>}
+            {sect.nearHorizon && chart.rising && (
+              <p className="muted">
+                {horizonEvent(chart.planets.sun.lon, chart.rising.lon) === 'sunrise'
+                  ? 'You were born at dawn, right around sunrise.'
+                  : 'You were born at dusk, right around sunset.'}
+              </p>
+            )}
             <ul>
               <li>Ally planet: <strong style={{ color: planetInfo(sect.allyPlanet).color }}>{planetInfo(sect.allyPlanet).title}</strong></li>
               <li>Teacher planet: <strong style={{ color: planetInfo(sect.teacherPlanet).color }}>{planetInfo(sect.teacherPlanet).title}</strong></li>

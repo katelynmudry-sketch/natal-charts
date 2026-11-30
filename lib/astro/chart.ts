@@ -1,7 +1,7 @@
 import { allPositions, type PlanetId, type PlanetPosition } from './positions';
 import { ascendant, midheaven } from './ascendant';
 import { wholeSignHouse } from './houses';
-import { sect, type Sect } from './sect';
+import { sect, sectFromPositions, type Sect } from './sect';
 import { chartRuler, mostDignified } from './chartRuler';
 import { visibility, type Visibility } from './visibility';
 import { lunarNodes, type LunarNodes } from './nodes';
@@ -37,6 +37,27 @@ export interface Chart {
   nodes?: LunarNodes;
 }
 
+/**
+ * Re-derives day or night (and the dignity that depends on it) from a saved chart's positions,
+ * so charts saved under an older rule show correctly without being uploaded again.
+ */
+export function withCurrentSect(chart: Chart): Chart {
+  if (!chart.sect || !chart.rising) return chart;
+  const sectInfo = sectFromPositions(
+    chart.planets.sun.lon,
+    chart.rising.lon,
+    chart.sect.sunAltitude,
+    chart.stars.mercury.star === 'morning',
+  );
+  return { ...chart, sect: sectInfo, dignified: dignifiedPlanet(chart.planets, sectInfo.isDay) };
+}
+
+function dignifiedPlanet(planets: Chart['planets'], isDay: boolean | null): Chart['dignified'] {
+  const best = mostDignified(planets, isDay);
+  const top = best.planets[0];
+  return { planet: top, sign: planets[top].sign, house: planets[top].house, alsoTied: best.planets.slice(1), score: best.score };
+}
+
 export function buildChart(input: ChartInput): Chart {
   const timeKnown = input.time !== null;
   const when = toUtc(input);
@@ -64,8 +85,6 @@ export function buildChart(input: ChartInput): Chart {
 
   const rulerPlanet = ascLon === null ? null : chartRuler(ascLon);
   const sectInfo = timeKnown ? sect(when, input.latitude, input.longitude, stars.mercury.star === 'morning') : null;
-  const best = mostDignified(planets, sectInfo ? sectInfo.isDay : null);
-  const top = best.planets[0];
   return {
     timeKnown,
     planets,
@@ -81,7 +100,7 @@ export function buildChart(input: ChartInput): Chart {
       rulerPlanet === null || ascLon === null
         ? null
         : { planet: rulerPlanet, sign: planets[rulerPlanet].sign, house: wholeSignHouse(planets[rulerPlanet].lon, ascLon) },
-    dignified: { planet: top, sign: planets[top].sign, house: planets[top].house, alsoTied: best.planets.slice(1), score: best.score },
+    dignified: dignifiedPlanet(planets, sectInfo ? sectInfo.isDay : null),
     stars,
     moonPhase: moonPhase(positions.moon.lon, sunLon),
     moonSigns,
